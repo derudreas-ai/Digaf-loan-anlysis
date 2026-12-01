@@ -1,0 +1,10 @@
+{
+  "name": "Digaf Dire Dawa Daily Credit & Escalation Hub",
+  "short_name": "Digaf DD Hub",
+  "start_url": "https://derudreas-ai.github.io/Reporting/index.html",
+  "scope": "https://derudreas-ai.github.io/Reporting/",
+  "display": "standalone",
+  "background_color": "#f5f3ff",
+  "theme_color": "#5b21b6",
+  "description": "Offline-first credit pipeline, Dire Dawa GPS geofence check-in, and escalation hub."
+}
