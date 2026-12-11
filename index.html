@@ -113,6 +113,10 @@ tr:hover td{background:#fcfbff}
   .grid,.kpi-strip{grid-template-columns:1fr 1fr}
   .metric strong{font-size:18px}
 }
+.target-card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px;margin-top:12px}
+.officer-target-box{border:1px solid var(--line);border-radius:12px;padding:14px;background:#fcfbff}
+.target-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:var(--muted);margin:6px 0 8px}
+.target-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;font-size:12px}
 </style>
 </head>
 <body>
@@ -240,6 +244,8 @@ tr:hover td{background:#fcfbff}
                 <option>Credit Application</option>
                 <option>Loan Disbursement</option>
                 <option>Collection</option>
+                <option>FTD</option>
+                <option>Overdue Recovery</option>
                 <option>Escalation</option>
                 <option>Field Visit</option>
               </select>
@@ -265,6 +271,13 @@ tr:hover td{background:#fcfbff}
             <div>
               <label>Client / Business Name</label>
               <input id="clientName" placeholder="Full name or enterprise name">
+            </div>
+            <div>
+              <label>New Client Flag</label>
+              <select id="isNewClient">
+                <option value="No">No — Existing Client / Follow-up</option>
+                <option value="Yes">Yes — New Client Acquisition</option>
+              </select>
             </div>
             <div>
               <label>Follow-Up Date</label>
@@ -302,8 +315,17 @@ tr:hover td{background:#fcfbff}
               </div>
             </div>
           </div>
-          <div class="actions" style="margin-top:12px">
+          <div class="preset-bar" style="margin-top:10px">
+            <span class="muted" style="align-self:center;margin-right:4px">Quick Templates:</span>
+            <button type="button" class="preset-btn" data-quick="new_app">+ New Client Application</button>
+            <button type="button" class="preset-btn" data-quick="disburse">+ Loan Disbursement</button>
+            <button type="button" class="preset-btn" data-quick="collection">+ Collection / Repayment</button>
+            <button type="button" class="preset-btn" data-quick="recovery">+ Overdue Recovery</button>
+            <button type="button" class="preset-btn" data-quick="ftd">+ FTD / Savings</button>
+          </div>
+          <div class="actions" style="margin-top:8px">
             <button type="submit" id="saveRecordBtn">Submit Report to Cloud</button>
+            <button type="button" class="gold-btn" id="saveAndNextBtn">Submit & Add Another</button>
             <button type="reset" class="secondary" id="resetEntryBtn">Clear Form</button>
           </div>
         </form>
@@ -317,11 +339,13 @@ tr:hover td{background:#fcfbff}
           <h3 style="margin:0">Branch Activity Ledger</h3>
           <div class="actions">
             <input id="search" style="max-width:240px;margin:0" placeholder="Search ref, client, product, staff...">
-            <select id="filterType" style="max-width:170px;margin:0">
+            <select id="filterType" style="max-width:180px;margin:0">
               <option value="">All Types</option>
               <option>Credit Application</option>
               <option>Loan Disbursement</option>
               <option>Collection</option>
+              <option>FTD</option>
+              <option>Overdue Recovery</option>
               <option>Escalation</option>
               <option>Field Visit</option>
             </select>
@@ -430,6 +454,11 @@ tr:hover td{background:#fcfbff}
             <p class="muted" style="margin:3px 0 0">Generate audit-ready summaries by date range, product, or officer and print/save as PDF or Excel.</p>
           </div>
           <div class="actions">
+            <select id="reportAudienceMode" style="max-width:210px;margin:0">
+              <option value="manager">Senior / Branch Manager View</option>
+              <option value="officer">Loan Officer Daily & Target View</option>
+              <option value="ceo">CEO Executive Brief</option>
+            </select>
             <button class="gold-btn" id="generateFormalReportBtn">Generate Formal Report</button>
             <button class="secondary" id="printFormalReportBtn">Print / Save PDF</button>
             <button class="secondary" id="exportFilteredExcelBtn">Export Filtered Excel</button>
@@ -478,6 +507,36 @@ tr:hover td{background:#fcfbff}
       <div class="card">
         <h3 style="margin-top:0">Officer Productivity Breakdown</h3>
         <div id="officerReport"></div>
+      </div>
+
+      <div class="card" id="officerTargetCard">
+        <div class="section-title">
+          <div>
+            <h3 style="margin:0">Loan Officer Target & Achievement Follow-Up</h3>
+            <p class="muted" style="margin:3px 0 0">Set monthly/period ETB targets per loan officer and track real-time attainment, variance, and progress.</p>
+          </div>
+          <div class="actions">
+            <select id="targetPeriodSelect" style="max-width:170px;margin:0"></select>
+            <button type="button" class="secondary" id="printTargetReportBtn">Print Target Report</button>
+          </div>
+        </div>
+
+        <div class="formgrid" id="targetEditorForm" style="margin-top:12px;padding:12px;background:#faf8ff;border:1px solid var(--line);border-radius:12px">
+          <div>
+            <label>Loan Officer</label>
+            <select id="targetOfficerSelect"></select>
+          </div>
+          <div>
+            <label>Target Amount (ETB)</label>
+            <input id="targetAmountInput" type="number" min="0" step="500" placeholder="e.g. 500000">
+          </div>
+          <div class="full actions" style="margin-top:2px">
+            <button type="button" id="saveOfficerTargetBtn">Save Target</button>
+            <span class="muted" id="targetSaveStatus">Targets sync with your branch in Firestore (with local fallback).</span>
+          </div>
+        </div>
+
+        <div id="officerTargetSummaryGrid" class="target-card-grid"></div>
       </div>
     </section>
 
@@ -723,6 +782,7 @@ function refresh() {
   $("openEsc").textContent = openEsc;
   $("gpsCount").textContent = gpsInside;
 
+  // Product breakdown
   const products = {};
   records.forEach(r => {
     const k = r.product || "Other";
@@ -734,6 +794,7 @@ function refresh() {
     .map(([p, v]) => `<div class="chartrow"><span>${esc(p)}</span><div class="bar"><span style="width:${(v / maxProd) * 100}%"></span></div><b>${money(v)}</b></div>`)
     .join("") || '<p class="muted">No records available yet.</p>';
 
+  // Record type breakdown
   const types = {};
   records.forEach(r => {
     const k = r.type || "Entry";
@@ -751,6 +812,7 @@ function refresh() {
     </div>`)
     .join("") || '<p class="muted">No activity recorded yet.</p>';
 
+  // Latest activity
   $("latest").innerHTML = records.slice()
     .sort((a, b) => (b.created || "").localeCompare(a.created || ""))
     .slice(0, 6)
@@ -1181,6 +1243,59 @@ $("search").oninput = renderRecords;
 $("filterType").onchange = renderRecords;
 $("filterStatus").onchange = renderRecords;
 
+function buildTargetAchievementRows(periodKey) {
+  const period = periodKey || getCurrentTargetPeriod();
+  const periodRecs = getAchievementRecordsForPeriod(period);
+  const periodTargets = officerTargets[period] || {};
+
+  const officerNames = [...new Set([
+    ...getKnownOfficers(),
+    ...periodRecs.map(r => r.staff).filter(Boolean)
+  ])].sort();
+
+  const rows = officerNames.map(name => {
+    const mine = periodRecs.filter(r => r.staff === name);
+    const achieved = mine.reduce((s, r) => s + Number(r.amount || 0), 0);
+    const target = Number(periodTargets[name] || 0);
+    const pct = target > 0 ? Number(((achieved / target) * 100).toFixed(1)) : 0;
+    const variance = target - achieved;
+    let statusLabel = "No Target Set";
+    if (target > 0) {
+      if (pct >= 100) statusLabel = "Target Met";
+      else if (pct >= 70) statusLabel = "On Track";
+      else statusLabel = "Behind";
+    }
+    return {
+      "Period": period,
+      "Loan Officer": name,
+      "Entries": mine.length,
+      "Target (ETB)": target,
+      "Achieved (ETB)": achieved,
+      "Attainment (%)": target > 0 ? pct : "",
+      "Variance (ETB)": target > 0 ? variance : "",
+      "Status": statusLabel
+    };
+  });
+
+  const totalTarget = rows.reduce((s, r) => s + Number(r["Target (ETB)"] || 0), 0);
+  const totalAchieved = rows.reduce((s, r) => s + Number(r["Achieved (ETB)"] || 0), 0);
+  const totalEntries = rows.reduce((s, r) => s + Number(r["Entries"] || 0), 0);
+  const totalPct = totalTarget > 0 ? Number(((totalAchieved / totalTarget) * 100).toFixed(1)) : "";
+
+  rows.push({
+    "Period": period,
+    "Loan Officer": "BRANCH TOTAL",
+    "Entries": totalEntries,
+    "Target (ETB)": totalTarget,
+    "Achieved (ETB)": totalAchieved,
+    "Attainment (%)": totalPct,
+    "Variance (ETB)": totalTarget > 0 ? (totalTarget - totalAchieved) : "",
+    "Status": totalTarget > 0 ? (totalAchieved >= totalTarget ? "Target Met" : "In Progress") : "—"
+  });
+
+  return rows;
+}
+
 function exportRowsToExcel(sourceList, suffix = "records") {
   if (!window.XLSX) return alert("Excel library failed to load. Check your connection and reload.");
   if (!sourceList.length) return alert("No records available to export.");
@@ -1227,6 +1342,20 @@ function exportRowsToExcel(sourceList, suffix = "records") {
   wsProd["!cols"] = [{ wch: 26 }, { wch: 12 }, { wch: 22 }];
   XLSX.utils.book_append_sheet(wb, wsProd, "Product_Summary");
 
+  const targetRows = buildTargetAchievementRows(getCurrentTargetPeriod());
+  const wsTargets = XLSX.utils.json_to_sheet(targetRows);
+  wsTargets["!cols"] = [
+    { wch: 12 },
+    { wch: 24 },
+    { wch: 10 },
+    { wch: 18 },
+    { wch: 18 },
+    { wch: 16 },
+    { wch: 18 },
+    { wch: 16 }
+  ];
+  XLSX.utils.book_append_sheet(wb, wsTargets, "Target_vs_Actual");
+
   const today = new Date().toISOString().slice(0, 10);
   const branchTag = (userProfile?.branchId || "branch").replace(/[^a-z0-9_-]/gi, "_");
   XLSX.writeFile(wb, `digaf_${branchTag}_${suffix}_${today}.xlsx`);
@@ -1259,198 +1388,703 @@ $("exportFilteredExcelBtn").onclick = () => exportRowsToExcel(getReportSubset(),
 $("backupJson").onclick = backupJsonFn;
 $("backupJson2").onclick = backupJsonFn;
 
-let latestCalcSummary = null;
-
-function getMinda30ServiceFee(amt) {
-  if (amt <= 0) return 0;
-  if (amt <= 1000) return 75;
-  if (amt <= 2500) return 200;
-  if (amt <= 5000) return 300;
-  return 575;
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(err => console.error("SW registration failed:", err));
+  });
 }
 
-function updateCalcVisibility() {
-  const mode = $("calcProduct")?.value || "minda_30";
-  $("customPolicyFields")?.classList.toggle("hidden", mode !== "muya_business");
-  if (mode === "minda_30") {
-    $("calcTerm").value = 1;
-    $("calcTerm").max = 1;
-  } else if (mode === "demoz") {
-    if (Number($("calcTerm").value) < 3) $("calcTerm").value = 6;
-    if (Number($("calcTerm").value) > 15) $("calcTerm").value = 15;
-    $("calcTerm").max = 15;
-  } else {
-    $("calcTerm").max = 36;
-  }
+let officerTargets = {};
+let unsubTargets = null;
+
+function getCurrentTargetPeriod() {
+  const sel = $("targetPeriodSelect")?.value;
+  if (sel) return sel;
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
 }
 
-function calculateLoanPolicy() {
-  const mode = $("calcProduct")?.value || "minda_30";
-  const salary = Math.max(0, Number($("calcSalary")?.value || 0));
-  const requestedAmt = Math.max(0, Number($("calcAmount")?.value || 0));
-  let months = Math.max(1, parseInt($("calcTerm")?.value || "1", 10));
+function initTargetPeriodOptions() {
+  const sel = $("targetPeriodSelect");
+  if (!sel) return;
+  const prev = sel.value;
+  const now = new Date();
+  const months = [];
+  for (let offset = -3; offset <= 3; offset++) {
+    const d = new Date(now.getFullYear(), now.getMonth() + offset, 1);
+    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+    const label = d.toLocaleDateString("en-US", { month: "short", year: "numeric" });
+    months.push({ key, label });
+  }
+  sel.innerHTML = months.map(m => `<option value="${esc(m.key)}">${esc(m.label)} (${esc(m.key)})</option>`).join("");
+  const defaultKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+  sel.value = months.some(m => m.key === prev) ? prev : defaultKey;
+}
 
-  let maxEligibleAmt = requestedAmt;
-  let eligibilityNote = "";
-  let policyLabel = "";
-  let entryProductName = "Demoz Salary Advance";
-  let upfrontService = 0;
-  let upfrontIns = 0;
-  let totalInterest = 0;
-  let monthlyInstallment = 0;
-  let netDisbursed = requestedAmt;
-  let totalRepayable = requestedAmt;
-  let scheduleRows = [];
-
-  if (mode === "minda_30") {
-    policyLabel = "Minda 30 (Up to 1/3 Salary · Max 10,000 ETB · 0% Interest)";
-    entryProductName = "Minda and Muya 365";
-    months = 1;
-    maxEligibleAmt = Math.min(10000, salary / 3);
-    const minSalaryMet = salary >= 1500;
-    const withinCap = requestedAmt <= maxEligibleAmt && requestedAmt <= 10000;
-    eligibilityNote = !minSalaryMet
-      ? `<span class="pill bad">Salary below 1,500 ETB policy minimum</span>`
-      : (withinCap
-          ? `<span class="pill ok">Eligible within 1/3 salary & 10,000 ETB cap (Max: ${money(maxEligibleAmt)})</span>`
-          : `<span class="pill warn">Exceeds 1/3 salary / 10,000 ETB cap (Max eligible: ${money(maxEligibleAmt)})</span>`);
-
-    upfrontService = requestedAmt > 0 ? getMinda30ServiceFee(requestedAmt) : 0;
-    upfrontIns = 0;
-    totalInterest = 0;
-    netDisbursed = Math.max(0, requestedAmt - upfrontService);
-    totalRepayable = requestedAmt;
-    monthlyInstallment = totalRepayable;
-    if (requestedAmt > 0) {
-      scheduleRows.push(`<tr><td>1 (Payday ≤30d)</td><td>${money(requestedAmt)}</td><td>${money(0)}</td><td><b>${money(totalRepayable)}</b></td><td>${money(0)}</td></tr>`);
+function loadLocalTargetsFallback(branchId) {
+  try {
+    const raw = localStorage.getItem(`digaf_targets_${branchId || "dire_dawa"}`);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      officerTargets = { ...parsed, ...officerTargets };
     }
-  } else if (mode === "demoz") {
-    policyLabel = "Demoz Salary Advance (Up to 5x Salary · Max 150,000 ETB · 5% Fee · 1% Ins · 15.5% p.a.)";
-    entryProductName = "Demoz Salary Advance";
-    months = Math.min(15, Math.max(3, months));
-    maxEligibleAmt = Math.min(150000, salary * 5);
-    const minSalaryMet = salary >= 1500;
-    const withinCap = requestedAmt <= maxEligibleAmt && requestedAmt <= 150000;
-    const maxInstallmentCap = salary / 3;
+  } catch (_) {}
+}
 
-    upfrontService = requestedAmt * 0.05;
-    upfrontIns = requestedAmt * 0.01;
-    netDisbursed = Math.max(0, requestedAmt - upfrontService - upfrontIns);
+function saveLocalTargetsFallback(branchId) {
+  try {
+    localStorage.setItem(`digaf_targets_${branchId || "dire_dawa"}`, JSON.stringify(officerTargets));
+  } catch (_) {}
+}
 
-    const monthlyRate = 0.155 / 12;
-    let bal = requestedAmt;
-    const principalStep = requestedAmt / months;
+function startTargetListener() {
+  if (unsubTargets) unsubTargets();
+  const branchId = userProfile?.branchId || "dire_dawa";
+  loadLocalTargetsFallback(branchId);
 
-    for (let m = 1; m <= months; m++) {
-      const interestStep = bal * monthlyRate;
-      const payment = principalStep + interestStep;
-      totalInterest += interestStep;
-      bal = Math.max(0, bal - principalStep);
-      scheduleRows.push(`<tr><td>Month ${m}</td><td>${money(principalStep)}</td><td>${money(interestStep)}</td><td><b>${money(payment)}</b></td><td>${money(bal)}</td></tr>`);
-    }
-
-    totalRepayable = requestedAmt + totalInterest;
-    monthlyInstallment = totalRepayable / months;
-
-    const withinInstallment = monthlyInstallment <= maxInstallmentCap;
-    if (!minSalaryMet) {
-      eligibilityNote = `<span class="pill bad">Salary below 1,500 ETB policy minimum</span>`;
-    } else if (!withinCap) {
-      eligibilityNote = `<span class="pill warn">Exceeds 5x salary / 150,000 ETB cap (Max principal: ${money(maxEligibleAmt)})</span>`;
-    } else if (!withinInstallment) {
-      eligibilityNote = `<span class="pill warn">Avg installment ${money(monthlyInstallment)} exceeds 1/3 salary (${money(maxInstallmentCap)}) — extend term</span>`;
-    } else {
-      eligibilityNote = `<span class="pill ok">Eligible under Demoz rules (Max principal: ${money(maxEligibleAmt)})</span>`;
-    }
-  } else {
-    policyLabel = "Muya / Business Loan (Custom Policy Parameters)";
-    entryProductName = "Muya Collateral";
-    const annualRate = Math.max(0, Number($("calcAnnualRate")?.value || 0)) / 100;
-    const svcPct = Math.max(0, Number($("calcServicePct")?.value || 0)) / 100;
-    const insPct = Math.max(0, Number($("calcInsurancePct")?.value || 0)) / 100;
-    const method = $("calcMethod")?.value || "reducing";
-
-    upfrontService = requestedAmt * svcPct;
-    upfrontIns = requestedAmt * insPct;
-    netDisbursed = Math.max(0, requestedAmt - upfrontService - upfrontIns);
-
-    const rMonthly = annualRate / 12;
-    if (method === "flat") {
-      const totalFlatInt = requestedAmt * annualRate * (months / 12);
-      const flatIntPerMonth = totalFlatInt / months;
-      const prinPerMonth = requestedAmt / months;
-      let bal = requestedAmt;
-      for (let m = 1; m <= months; m++) {
-        bal = Math.max(0, bal - prinPerMonth);
-        scheduleRows.push(`<tr><td>Month ${m}</td><td>${money(prinPerMonth)}</td><td>${money(flatIntPerMonth)}</td><td><b>${money(prinPerMonth + flatIntPerMonth)}</b></td><td>${money(bal)}</td></tr>`);
-      }
-      totalInterest = totalFlatInt;
-      totalRepayable = requestedAmt + totalInterest;
-      monthlyInstallment = totalRepayable / months;
-    } else {
-      if (rMonthly === 0) {
-        monthlyInstallment = requestedAmt / months;
-        totalInterest = 0;
-        let bal = requestedAmt;
-        for (let m = 1; m <= months; m++) {
-          bal = Math.max(0, bal - monthlyInstallment);
-          scheduleRows.push(`<tr><td>Month ${m}</td><td>${money(monthlyInstallment)}</td><td>${money(0)}</td><td><b>${money(monthlyInstallment)}</b></td><td>${money(bal)}</td></tr>`);
-        }
-        totalRepayable = requestedAmt;
-      } else {
-        monthlyInstallment = (requestedAmt * rMonthly) / (1 - Math.pow(1 + rMonthly, -months));
-        let bal = requestedAmt;
-        for (let m = 1; m <= months; m++) {
-          const intPart = bal * rMonthly;
-          const prinPart = Math.min(bal, monthlyInstallment - intPart);
-          totalInterest += intPart;
-          bal = Math.max(0, bal - prinPart);
-          scheduleRows.push(`<tr><td>Month ${m}</td><td>${money(prinPart)}</td><td>${money(intPart)}</td><td><b>${money(prinPart + intPart)}</b></td><td>${money(bal)}</td></tr>`);
-        }
-        totalRepayable = requestedAmt + totalInterest;
-      }
-    }
-    eligibilityNote = `<span class="pill ok">Calculated for ${months} month(s)</span>`;
+  if (!db) {
+    renderOfficerTargets();
+    return;
   }
 
-  const totalUpfrontDeductions = upfrontService + upfrontIns;
-  latestCalcSummary = {
-    amount: requestedAmt,
-    product: entryProductName,
-    notes: `[Loan Calc - ${policyLabel}] Principal: ${money(requestedAmt)} | Upfront Fees/Ins: ${money(totalUpfrontDeductions)} | Est. Net Disbursed: ${money(netDisbursed)} | Est. Installment: ${money(monthlyInstallment)} (${months} mo) | Total Repayable: ${money(totalRepayable)}`
-  };
+  unsubTargets = onSnapshot(doc(db, "branch_targets", branchId), (snap) => {
+    if (snap.exists()) {
+      const data = snap.data()?.periods || {};
+      officerTargets = { ...officerTargets, ...data };
+      saveLocalTargetsFallback(branchId);
+    }
+    renderOfficerTargets();
+  }, () => {
+    renderOfficerTargets();
+  });
+}
 
-  $("calcResultBox").innerHTML = `
-    <div class="section-title">
-      <div>
-        <div style="font-size:12px;font-weight:700;color:var(--v)">LOAN CALCULATION SUMMARY</div>
-        <h4 style="margin:2px 0">${esc(policyLabel)}</h4>
+function getKnownOfficers() {
+  const set = new Set(records.map(r => r.staff).filter(Boolean));
+  const period = getCurrentTargetPeriod();
+  Object.keys(officerTargets[period] || {}).forEach(name => {
+    if (name) set.add(name);
+  });
+  if (userProfile?.name && userProfile.role === "Loan Officer") {
+    set.add(userProfile.name);
+  }
+  return [...set].sort();
+}
+
+function syncTargetEditorInputs() {
+  const officers = getKnownOfficers();
+  const sel = $("targetOfficerSelect");
+  const amtInput = $("targetAmountInput");
+  if (!sel || !amtInput) return;
+
+  const currentOfficer = sel.value;
+  if (!officers.length) {
+    sel.innerHTML = `<option value="">No officers found yet</option>`;
+    amtInput.value = "";
+    return;
+  }
+
+  sel.innerHTML = officers.map(o => `<option value="${esc(o)}">${esc(o)}</option>`).join("");
+  const chosen = officers.includes(currentOfficer) ? currentOfficer : officers[0];
+  sel.value = chosen;
+
+  const period = getCurrentTargetPeriod();
+  const savedAmt = officerTargets[period]?.[chosen];
+  amtInput.value = typeof savedAmt === "number" ? savedAmt : "";
+}
+
+function getAchievementRecordsForPeriod(periodKey) {
+  return records.filter(r => {
+    if (r.type === "Escalation") return false;
+    const ym = (r.created || "").slice(0, 7);
+    return ym === periodKey;
+  });
+}
+
+function buildTargetAchievementReportHtml() {
+  const period = getCurrentTargetPeriod();
+  const branchLabel = (userProfile?.branchId || "dire_dawa").replace(/_/g, " ").toUpperCase();
+  const periodRecs = getAchievementRecordsForPeriod(period);
+  const periodTargets = officerTargets[period] || {};
+
+  const officerNames = [...new Set([
+    ...getKnownOfficers(),
+    ...periodRecs.map(r => r.staff).filter(Boolean)
+  ])].sort();
+
+  const rowsData = officerNames.map(name => {
+    const mine = periodRecs.filter(r => r.staff === name);
+    const achieved = mine.reduce((s, r) => s + Number(r.amount || 0), 0);
+    const target = Number(periodTargets[name] || 0);
+    const pct = target > 0 ? (achieved / target) * 100 : 0;
+    const gap = target - achieved;
+    let statusPill = `<span class="pill">No Target Set</span>`;
+    if (target > 0) {
+      if (pct >= 100) statusPill = `<span class="pill ok">Target Met (${pct.toFixed(0)}%)</span>`;
+      else if (pct >= 70) statusPill = `<span class="pill info">On Track (${pct.toFixed(0)}%)</span>`;
+      else statusPill = `<span class="pill warn">Behind (${pct.toFixed(0)}%)</span>`;
+    }
+    return {
+      name,
+      entries: mine.length,
+      achieved,
+      target,
+      pct,
+      gap,
+      statusPill
+    };
+  });
+
+  const totalTarget = rowsData.reduce((s, x) => s + x.target, 0);
+  const totalAchieved = rowsData.reduce((s, x) => s + x.achieved, 0);
+  const totalPct = totalTarget > 0 ? (totalAchieved / totalTarget) * 100 : 0;
+
+  const cardsHtml = rowsData.length ? rowsData.map(x => `
+    <div class="officer-target-box">
+      <div class="entry-top">
+        <b>${esc(x.name)}</b>
+        ${x.statusPill}
       </div>
-      <div>${eligibilityNote}</div>
+      <div class="target-meta">
+        <span>Achieved: <b>${money(x.achieved)}</b></span>
+        <span>Target: <b>${x.target > 0 ? money(x.target) : "Not set"}</b></span>
+      </div>
+      <div class="bar"><span style="width:${Math.min(100, Math.max(0, x.pct))}%"></span></div>
+      <div class="target-foot">
+        <span class="muted">${x.entries} credit/field entr${x.entries === 1 ? "y" : "ies"}</span>
+        <span class="muted">${x.target > 0 ? (x.gap > 0 ? `Remaining: <b>${money(x.gap)}</b>` : `Exceeded by: <b>${money(Math.abs(x.gap))}</b>`) : ""}</span>
+      </div>
+    </div>
+  `).join("") : `<p class="muted">No loan officers or records found for ${esc(period)} yet.</p>`;
+
+  const tableRowsHtml = rowsData.length ? rowsData.map(x => `
+    <tr>
+      <td><b>${esc(x.name)}</b></td>
+      <td>${x.entries}</td>
+      <td>${x.target > 0 ? money(x.target) : "—"}</td>
+      <td><b>${money(x.achieved)}</b></td>
+      <td>${x.target > 0 ? x.pct.toFixed(1) + "%" : "—"}</td>
+      <td>${x.target > 0 ? (x.gap > 0 ? "-" + money(x.gap) : "+" + money(Math.abs(x.gap))) : "—"}</td>
+      <td>${x.statusPill}</td>
+    </tr>
+  `).join("") : `<tr><td colspan="7" class="muted" style="text-align:center">No target or achievement records for ${esc(period)}.</td></tr>`;
+
+  const printableHtml = `
+    <div class="voucher-head">
+      <div>
+        <div style="font-size:12px;font-weight:700;color:var(--v);letter-spacing:.4px">DIGAF MICRO CREDIT PROVIDER</div>
+        <h3 style="margin:2px 0;font-size:19px">Loan Officer Target & Achievement Report — ${esc(branchLabel)}</h3>
+        <div class="muted">Review Period: <b>${esc(period)}</b> · Branch Attainment: <b>${totalPct.toFixed(1)}%</b> (${money(totalAchieved)} of ${money(totalTarget)})</div>
+      </div>
+      <div style="text-align:right;font-size:12px;color:var(--muted)">
+        <div>Generated: ${esc(new Date().toLocaleString())}</div>
+        <div>Prepared by: <b>${esc(userProfile?.name || "Staff")}</b></div>
+      </div>
     </div>
 
     <div class="kpi-strip">
-      <div class="kpi-mini"><small>Principal Amount</small><strong>${money(requestedAmt)}</strong></div>
-      <div class="kpi-mini"><small>Upfront Fees & Insurance</small><strong>${money(totalUpfrontDeductions)}</strong></div>
-      <div class="kpi-mini"><small>Est. Net Disbursed</small><strong>${money(netDisbursed)}</strong></div>
-      <div class="kpi-mini"><small>Total Repayable (${months} mo)</small><strong>${money(totalRepayable)}</strong></div>
-    </div>
-
-    <div class="muted" style="margin-bottom:8px">
-      Service Charge: <b>${money(upfrontService)}</b> · Life Insurance: <b>${money(upfrontIns)}</b> · Total Interest: <b>${money(totalInterest)}</b> · Avg/Est. Installment: <b>${money(monthlyInstallment)}</b>
+      <div class="kpi-mini"><small>Branch Target (${esc(period)})</small><strong>${money(totalTarget)}</strong></div>
+      <div class="kpi-mini"><small>Total Achieved</small><strong>${money(totalAchieved)}</strong></div>
+      <div class="kpi-mini"><small>Overall Attainment</small><strong>${totalTarget > 0 ? totalPct.toFixed(1) + "%" : "N/A"}</strong></div>
+      <div class="kpi-mini"><small>Officers Tracked</small><strong>${rowsData.length}</strong></div>
     </div>
 
     <div class="tablewrap">
-      <table style="min-width:540px">
-        <thead><tr><th>Installment</th><th>Principal</th><th>Interest</th><th>Total Due</th><th>Remaining Principal</th></tr></thead>
-        <tbody>${scheduleRows.join("") || `<tr><td colspan="5" class="muted">Enter a loan amount above to view repayment schedule.</td></tr>`}</tbody>
+      <table style="min-width:680px">
+        <thead>
+          <tr>
+            <th>Loan Officer</th>
+            <th>Entries</th>
+            <th>Target (ETB)</th>
+            <th>Achieved (ETB)</th>
+            <th>Attainment %</th>
+            <th>Variance</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>${tableRowsHtml}</tbody>
       </table>
+    </div>
+
+    <div class="sig-grid">
+      <div class="sig-line">Prepared By: <b>${esc(userProfile?.name || "")}</b></div>
+      <div class="sig-line">Reviewed By (Branch Manager): _______________________</div>
+    </div>
+  `;
+
+  return { cardsHtml, printableHtml };
+}
+
+function renderOfficerTargets() {
+  initTargetPeriodOptions();
+  syncTargetEditorInputs();
+  const canManageTargets = isBranchAdmin();
+  $("targetEditorForm")?.classList.toggle("hidden", !canManageTargets);
+  const { cardsHtml } = buildTargetAchievementReportHtml();
+  if ($("officerTargetSummaryGrid")) {
+    $("officerTargetSummaryGrid").innerHTML = cardsHtml;
+  }
+}
+
+$("targetPeriodSelect")?.addEventListener("change", () => {
+  syncTargetEditorInputs();
+  renderOfficerTargets();
+});
+
+$("targetOfficerSelect")?.addEventListener("change", () => {
+  const period = getCurrentTargetPeriod();
+  const officer = $("targetOfficerSelect")?.value || "";
+  const val = officerTargets[period]?.[officer];
+  if ($("targetAmountInput")) {
+    $("targetAmountInput").value = typeof val === "number" ? val : "";
+  }
+});
+
+$("saveOfficerTargetBtn")?.addEventListener("click", async () => {
+  if (!isBranchAdmin()) {
+    return alert("Only branch leadership (Branch Manager, Senior Loan Officer, Credit Manager, General Manager) can set targets.");
+  }
+  const period = getCurrentTargetPeriod();
+  const officer = ($("targetOfficerSelect")?.value || "").trim();
+  const amt = Number($("targetAmountInput")?.value);
+  if (!officer || !Number.isFinite(amt) || amt < 0) {
+    return alert("Select a loan officer and enter a valid target amount in ETB.");
+  }
+
+  if (!officerTargets[period]) officerTargets[period] = {};
+  officerTargets[period][officer] = amt;
+  const branchId = userProfile?.branchId || "dire_dawa";
+  saveLocalTargetsFallback(branchId);
+
+  if ($("targetSaveStatus")) $("targetSaveStatus").textContent = "Saving target...";
+  try {
+    if (db) {
+      await setDoc(doc(db, "branch_targets", branchId), {
+        branchId,
+        periods: officerTargets,
+        updatedAt: new Date().toISOString(),
+        updatedBy: currentUser?.uid || ""
+      }, { merge: true });
+    }
+    if ($("targetSaveStatus")) {
+      $("targetSaveStatus").textContent = `Saved ${money(amt)} target for ${officer} (${period}).`;
+    }
+  } catch (err) {
+    if ($("targetSaveStatus")) {
+      $("targetSaveStatus").textContent = `Saved locally (Firestore rule note: ${err.message}).`;
+    }
+  }
+  renderOfficerTargets();
+});
+
+$("printTargetReportBtn")?.addEventListener("click", () => {
+  const { printableHtml } = buildTargetAchievementReportHtml();
+  printHtmlContent(printableHtml);
+});
+
+const origStartListeners = typeof startRealtimeListeners === "function" ? startRealtimeListeners : null;
+if (origStartListeners) {
+  const wrappedStart = function() {
+    origStartListeners();
+    startTargetListener();
+  };
+  startRealtimeListeners = wrappedStart;
+}
+
+const origRefresh = typeof refresh === "function" ? refresh : null;
+if (origRefresh) {
+  refresh = function() {
+    origRefresh();
+    renderOfficerTargets();
+  };
+}
+
+function applyQuickTemplate(mode) {
+  if (!$("recordType")) return;
+  if (mode === "new_app") {
+    $("recordType").value = "Credit Application";
+    if ($("isNewClient")) $("isNewClient").value = "Yes";
+    if ($("status")) $("status").value = "Not applicable";
+  } else if (mode === "disburse") {
+    $("recordType").value = "Loan Disbursement";
+    if ($("isNewClient")) $("isNewClient").value = "No";
+    if ($("status")) $("status").value = "Not applicable";
+  } else if (mode === "collection") {
+    $("recordType").value = "Collection";
+    if ($("isNewClient")) $("isNewClient").value = "No";
+  } else if (mode === "recovery") {
+    $("recordType").value = "Overdue Recovery";
+    if ($("priority")) $("priority").value = "High";
+    if ($("status")) $("status").value = "In progress";
+  } else if (mode === "ftd") {
+    $("recordType").value = "FTD";
+    if ($("isNewClient")) $("isNewClient").value = "No";
+  }
+  if ($("client") && !$("client").value.trim()) {
+    const prefix = (userProfile?.branchId || "DD").slice(0, 2).toUpperCase();
+    const stamp = new Date().toISOString().slice(2, 10).replace(/-/g, "");
+    const rnd = String(Math.floor(100 + Math.random() * 900));
+    $("client").value = `${prefix}-${stamp}-${rnd}`;
+  }
+  $("amount")?.focus();
+}
+
+document.querySelectorAll("[data-quick]").forEach(btn => {
+  btn.addEventListener("click", () => applyQuickTemplate(btn.dataset.quick));
+});
+
+let stayOnEntryAfterSave = false;
+$("saveAndNextBtn")?.addEventListener("click", () => {
+  stayOnEntryAfterSave = true;
+  $("entryForm")?.requestSubmit();
+});
+
+const origEntrySubmit = $("entryForm").onsubmit;
+$("entryForm").onsubmit = async (e) => {
+  const keepForm = stayOnEntryAfterSave;
+  stayOnEntryAfterSave = false;
+  e.preventDefault();
+  if (userProfile.role === "Auditor (Read only)") return alert("Auditor access is read-only.");
+
+  $("saveRecordBtn").disabled = true;
+  if ($("saveAndNextBtn")) $("saveAndNextBtn").disabled = true;
+  $("saveRecordBtn").textContent = "Submitting...";
+
+  const payload = {
+    officerId: currentUser.uid,
+    branchId: userProfile.branchId,
+    staff: userProfile.name,
+    role: userProfile.role,
+    type: $("recordType").value,
+    product: $("product").value,
+    client: $("client").value.trim(),
+    clientName: $("clientName").value.trim(),
+    newClient: $("isNewClient")?.value === "Yes",
+    amount: Number($("amount").value),
+    followDate: $("followDate").value,
+    priority: $("priority").value,
+    status: $("status").value,
+    notes: $("notes").value.trim(),
+    gps: gps,
+    created: new Date().toISOString()
+  };
+
+  try {
+    await addDoc(collection(db, "records"), payload);
+    const prevType = $("recordType").value;
+    const prevProduct = $("product").value;
+    e.target.reset();
+    gps = null;
+    $("gpsBadge").textContent = "Not checked";
+    $("gpsBadge").className = "pill";
+    $("gpsText").textContent = "Capture location to verify whether the officer is within the configured branch geofence.";
+    if (keepForm) {
+      $("recordType").value = prevType;
+      $("product").value = prevProduct;
+      $("client")?.focus();
+    } else {
+      showTab("dashboard");
+    }
+  } catch (err) {
+    alert("Error saving record: " + err.message);
+  } finally {
+    $("saveRecordBtn").disabled = false;
+    if ($("saveAndNextBtn")) $("saveAndNextBtn").disabled = false;
+    $("saveRecordBtn").textContent = "Submit Report to Cloud";
+  }
+};
+
+function computeDailyMetrics(subset) {
+  const newClients = subset.filter(r => r.newClient === true || r.newClient === "Yes").length;
+  const applications = subset.filter(r => r.type === "Credit Application").length;
+  const disbursement = subset.filter(r => r.type === "Loan Disbursement").reduce((s, r) => s + Number(r.amount || 0), 0);
+  const collection = subset.filter(r => r.type === "Collection").reduce((s, r) => s + Number(r.amount || 0), 0);
+  const ftd = subset.filter(r => r.type === "FTD").reduce((s, r) => s + Number(r.amount || 0), 0);
+  const recovery = subset.filter(r => r.type === "Overdue Recovery").reduce((s, r) => s + Number(r.amount || 0), 0);
+  const openEsc = subset.filter(r => r.status === "Open" || r.status === "In progress").length;
+  const gpsInside = subset.filter(r => r.gps?.status === "INSIDE").length;
+  return { newClients, applications, disbursement, collection, ftd, recovery, openEsc, gpsInside };
+}
+
+const origBuildFormalReportHtml = buildFormalReportHtml;
+buildFormalReportHtml = function(subset) {
+  const audience = $("reportAudienceMode")?.value || "manager";
+  const baseHtml = origBuildFormalReportHtml(subset);
+  const m = computeDailyMetrics(subset);
+  const branchLabel = (userProfile?.branchId || "dire_dawa").replace(/_/g, " ").toUpperCase();
+  const totalAmt = subset.reduce((s, r) => s + Number(r.amount || 0), 0);
+
+  const dailyClosingBlock = `
+    <div style="margin:12px 0 14px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff">
+      <div style="font-size:12px;font-weight:700;color:var(--v);margin-bottom:6px">DAILY / PERIOD OPERATIONAL ROLLUP (${esc(branchLabel)})</div>
+      <div class="kpi-strip" style="margin:6px 0">
+        <div class="kpi-mini"><small>New Clients</small><strong>${m.newClients}</strong></div>
+        <div class="kpi-mini"><small>Loan Applications</small><strong>${m.applications}</strong></div>
+        <div class="kpi-mini"><small>Disbursement (ETB)</small><strong>${money(m.disbursement)}</strong></div>
+        <div class="kpi-mini"><small>Collection / Repayment</small><strong>${money(m.collection)}</strong></div>
+      </div>
+      <div class="kpi-strip" style="margin:6px 0 0">
+        <div class="kpi-mini"><small>FTD (ETB)</small><strong>${money(m.ftd)}</strong></div>
+        <div class="kpi-mini"><small>Overdue Recovery</small><strong>${money(m.recovery)}</strong></div>
+        <div class="kpi-mini"><small>Open Escalations</small><strong>${m.openEsc}</strong></div>
+        <div class="kpi-mini"><small>GPS Verified Inside</small><strong>${m.gpsInside} / ${subset.length}</strong></div>
+      </div>
+    </div>
+  `;
+
+  if (audience === "ceo") {
+    const byBranch = {};
+    subset.forEach(r => {
+      const b = (r.branchId || "dire_dawa").replace(/_/g, " ").toUpperCase();
+      if (!byBranch[b]) byBranch[b] = { count: 0, disburse: 0, collect: 0, recovery: 0, total: 0, esc: 0 };
+      const amt = Number(r.amount || 0);
+      byBranch[b].count += 1;
+      byBranch[b].total += amt;
+      if (r.type === "Loan Disbursement") byBranch[b].disburse += amt;
+      if (r.type === "Collection") byBranch[b].collect += amt;
+      if (r.type === "Overdue Recovery") byBranch[b].recovery += amt;
+      if (r.status === "Open" || r.status === "In progress") byBranch[b].esc += 1;
+    });
+    const branchRows = Object.entries(byBranch).map(([b, v]) => `
+      <tr>
+        <td><b>${esc(b)}</b></td>
+        <td>${v.count}</td>
+        <td><b>${money(v.disburse)}</b></td>
+        <td>${money(v.collect)}</td>
+        <td>${money(v.recovery)}</td>
+        <td>${v.esc}</td>
+        <td><b>${money(v.total)}</b></td>
+      </tr>
+    `).join("") || `<tr><td colspan="7" class="muted">No branch data in selected range.</td></tr>`;
+
+    return `
+      <div class="voucher-head">
+        <div>
+          <div style="font-size:12px;font-weight:700;color:var(--v);letter-spacing:.4px">DIGAF MICRO CREDIT PROVIDER • CEO EXECUTIVE BRIEF</div>
+          <h3 style="margin:2px 0;font-size:19px">Executive Portfolio, Disbursement & Recovery Summary</h3>
+          <div class="muted">Prepared for Executive Leadership · Total Portfolio Activity: <b>${money(totalAmt)}</b> across <b>${subset.length}</b> records</div>
+        </div>
+        <div style="text-align:right;font-size:12px;color:var(--muted)">
+          <div>Generated: ${esc(new Date().toLocaleString())}</div>
+          <div>Submitted By: <b>${esc(userProfile?.name || "Staff")}</b></div>
+        </div>
+      </div>
+      ${dailyClosingBlock}
+      <h4 style="margin:12px 0 6px">Branch Performance Snapshot</h4>
+      <div class="tablewrap">
+        <table style="min-width:680px">
+          <thead><tr><th>Branch</th><th>Entries</th><th>Disbursement</th><th>Collection</th><th>Overdue Recovery</th><th>Open Escalations</th><th>Total Volume</th></tr></thead>
+          <tbody>${branchRows}</tbody>
+        </table>
+      </div>
+      <div class="sig-grid">
+        <div class="sig-line">Submitted By: <b>${esc(userProfile?.name || "")}</b></div>
+        <div class="sig-line">Chief Executive Officer (CEO) Review: _______________________</div>
+      </div>
+    `;
+  }
+
+  if (audience === "officer") {
+    return `
+      <div class="voucher-head">
+        <div>
+          <div style="font-size:12px;font-weight:700;color:var(--v);letter-spacing:.4px">DIGAF MICRO CREDIT PROVIDER • LOAN OFFICER DAILY SHEET</div>
+          <h3 style="margin:2px 0;font-size:19px">Daily Field Activity & Target Closing — ${esc(branchLabel)}</h3>
+          <div class="muted">Officer Filter: <b>${esc($("reportOfficer")?.value || "All Officers")}</b> · Quick daily check for applications, disbursements, collections & recoveries</div>
+        </div>
+        <div style="text-align:right;font-size:12px;color:var(--muted)">
+          <div>Date: ${esc(new Date().toLocaleDateString())}</div>
+          <div>Staff: <b>${esc(userProfile?.name || "Staff")}</b></div>
+        </div>
+      </div>
+      ${dailyClosingBlock}
+      ${baseHtml}
+    `;
+  }
+
+  return dailyClosingBlock + baseHtml;
+};
+
+$("reportAudienceMode")?.addEventListener("change", renderFormalReport);
+
+let lastLoanCalcSummary = null;
+
+function toggleCustomPolicyFields() {
+  const prod = $("calcProduct")?.value || "minda_30";
+  $("customPolicyFields")?.classList.toggle("hidden", prod !== "muya_business");
+}
+
+function getMinda30TierFee(amount) {
+  if (amount <= 2000) return 50;
+  if (amount <= 5000) return 100;
+  return 150;
+}
+
+function calculateLoanPolicy() {
+  const prod = $("calcProduct")?.value || "minda_30";
+  const salary = Math.max(0, Number($("calcSalary")?.value || 0));
+  const requested = Math.max(0, Number($("calcAmount")?.value || 0));
+  const termMonths = Math.max(1, Math.min(60, Math.round(Number($("calcTerm")?.value || 1))));
+
+  let maxAllowed = requested;
+  let eligibilityNote = "Standard loan amount check applied.";
+  let serviceFee = 0;
+  let insuranceFee = 0;
+  let totalInterest = 0;
+  let monthlyInstallment = 0;
+  let productLabel = "Muya / Business Loan";
+  let mappedEntryProduct = "Business Loan";
+  let mappedEntryType = "Credit Application";
+
+  if (prod === "minda_30") {
+    productLabel = "Minda 30 (Salary Micro-Loan)";
+    mappedEntryProduct = "Minda and Muya 365";
+    const salaryCap = salary > 0 ? salary / 3 : 10000;
+    maxAllowed = Math.min(10000, salaryCap);
+    eligibilityNote = salary > 0
+      ? `Max allowed = min(10,000 ETB, 1/3 monthly salary of ${money(salary)} = ${money(salaryCap)}) → ${money(maxAllowed)}.`
+      : "Enter monthly salary to check the 1/3 salary cap (max 10,000 ETB).";
+
+    const principal = Math.min(requested, maxAllowed);
+    serviceFee = principal > 0 ? getMinda30TierFee(principal) : 0;
+    insuranceFee = 0;
+    totalInterest = 0;
+    const totalPayable = principal + serviceFee;
+    monthlyInstallment = totalPayable / termMonths;
+    const netDisbursed = Math.max(0, principal - serviceFee);
+
+    lastLoanCalcSummary = {
+      productLabel,
+      mappedEntryProduct,
+      mappedEntryType,
+      requested,
+      principal,
+      maxAllowed,
+      serviceFee,
+      insuranceFee,
+      totalInterest,
+      totalPayable,
+      monthlyInstallment,
+      netDisbursed,
+      termMonths,
+      eligibilityNote
+    };
+  } else if (prod === "demoz") {
+    productLabel = "Demoz Salary Advance";
+    mappedEntryProduct = "Demoz Salary Advance";
+    const salaryCap = salary > 0 ? salary * 5 : 150000;
+    maxAllowed = Math.min(150000, salaryCap);
+    eligibilityNote = salary > 0
+      ? `Max allowed = min(150,000 ETB, 5x monthly salary of ${money(salary)} = ${money(salaryCap)}) → ${money(maxAllowed)}.`
+      : "Enter monthly salary to check the 5x salary cap (max 150,000 ETB).";
+
+    const principal = Math.min(requested, maxAllowed);
+    serviceFee = principal * 0.05;
+    insuranceFee = principal * 0.01;
+    const annualRate = 0.155;
+    const monthlyRate = annualRate / 12;
+
+    if (principal > 0 && monthlyRate > 0) {
+      const factor = Math.pow(1 + monthlyRate, termMonths);
+      monthlyInstallment = (principal * monthlyRate * factor) / (factor - 1);
+      const totalRepayment = monthlyInstallment * termMonths;
+      totalInterest = Math.max(0, totalRepayment - principal);
+    }
+    const netDisbursed = Math.max(0, principal - serviceFee - insuranceFee);
+    const totalPayable = principal + totalInterest;
+
+    lastLoanCalcSummary = {
+      productLabel,
+      mappedEntryProduct,
+      mappedEntryType,
+      requested,
+      principal,
+      maxAllowed,
+      serviceFee,
+      insuranceFee,
+      totalInterest,
+      totalPayable,
+      monthlyInstallment,
+      netDisbursed,
+      termMonths,
+      eligibilityNote
+    };
+  } else {
+    productLabel = "Muya / Business Loan (Custom Policy)";
+    mappedEntryProduct = $("product")?.value === "Muya Collateral" ? "Muya Collateral" : "Business Loan";
+    const annualPct = Math.max(0, Number($("calcAnnualRate")?.value || 0));
+    const servicePct = Math.max(0, Number($("calcServicePct")?.value || 0));
+    const insPct = Math.max(0, Number($("calcInsurancePct")?.value || 0));
+    const method = $("calcMethod")?.value || "reducing";
+
+    maxAllowed = requested;
+    const principal = requested;
+    serviceFee = principal * (servicePct / 100);
+    insuranceFee = principal * (insPct / 100);
+
+    if (method === "flat") {
+      totalInterest = principal * (annualPct / 100) * (termMonths / 12);
+      monthlyInstallment = (principal + totalInterest) / termMonths;
+    } else {
+      const r = (annualPct / 100) / 12;
+      if (r > 0 && principal > 0) {
+        const factor = Math.pow(1 + r, termMonths);
+        monthlyInstallment = (principal * r * factor) / (factor - 1);
+        totalInterest = Math.max(0, monthlyInstallment * termMonths - principal);
+      } else {
+        totalInterest = 0;
+        monthlyInstallment = principal / termMonths;
+      }
+    }
+    const netDisbursed = Math.max(0, principal - serviceFee - insuranceFee);
+    const totalPayable = principal + totalInterest;
+    eligibilityNote = `Custom policy (${annualPct}% p.a., ${servicePct}% service, ${insPct}% insurance, ${method === "flat" ? "Flat" : "Reducing balance"}).`;
+
+    lastLoanCalcSummary = {
+      productLabel,
+      mappedEntryProduct,
+      mappedEntryType,
+      requested,
+      principal,
+      maxAllowed,
+      serviceFee,
+      insuranceFee,
+      totalInterest,
+      totalPayable,
+      monthlyInstallment,
+      netDisbursed,
+      termMonths,
+      eligibilityNote
+    };
+  }
+
+  const exceedsCap = requested > maxAllowed;
+  const box = $("calcResultBox");
+  if (!box) return;
+
+  box.innerHTML = `
+    <div class="section-title">
+      <div>
+        <div style="font-size:12px;font-weight:700;color:var(--v)">LOAN CALCULATION SUMMARY</div>
+        <h4 style="margin:2px 0">${esc(lastLoanCalcSummary.productLabel)}</h4>
+      </div>
+      <span class="pill ${exceedsCap ? "warn" : "ok"}">${exceedsCap ? "Exceeds Cap (Capped at " + money(lastLoanCalcSummary.principal) + ")" : "Eligible Amount"}</span>
+    </div>
+    <p class="muted" style="margin:6px 0 10px">${esc(lastLoanCalcSummary.eligibilityNote)}</p>
+    <div class="kpi-strip">
+      <div class="kpi-mini"><small>Eligible Principal</small><strong>${money(lastLoanCalcSummary.principal)}</strong></div>
+      <div class="kpi-mini"><small>Est. Monthly Payment</small><strong>${money(lastLoanCalcSummary.monthlyInstallment)}</strong></div>
+      <div class="kpi-mini"><small>Upfront Fees (Svc + Ins)</small><strong>${money(lastLoanCalcSummary.serviceFee + lastLoanCalcSummary.insuranceFee)}</strong></div>
+      <div class="kpi-mini"><small>Net Disbursed / Total Int.</small><strong>${money(lastLoanCalcSummary.netDisbursed)} / ${money(lastLoanCalcSummary.totalInterest)}</strong></div>
+    </div>
+    <div class="muted">
+      Term: <b>${lastLoanCalcSummary.termMonths} month(s)</b> · Service Charge: <b>${money(lastLoanCalcSummary.serviceFee)}</b> · Insurance: <b>${money(lastLoanCalcSummary.insuranceFee)}</b> · Total Interest: <b>${money(lastLoanCalcSummary.totalInterest)}</b> · Total Principal + Interest: <b>${money(lastLoanCalcSummary.totalPayable)}</b>
     </div>
   `;
 }
 
 $("calcProduct")?.addEventListener("change", () => {
-  updateCalcVisibility();
+  toggleCustomPolicyFields();
   calculateLoanPolicy();
 });
 ["calcSalary", "calcAmount", "calcTerm", "calcAnnualRate", "calcServicePct", "calcInsurancePct", "calcMethod"].forEach(id => {
@@ -1460,29 +2094,29 @@ $("calcProduct")?.addEventListener("change", () => {
 $("runCalcBtn")?.addEventListener("click", calculateLoanPolicy);
 
 $("applyCalcToEntryBtn")?.addEventListener("click", () => {
-  calculateLoanPolicy();
-  if (!latestCalcSummary) return;
-  if ($("recordType")) $("recordType").value = "Credit Application";
+  if (!lastLoanCalcSummary) calculateLoanPolicy();
+  if (!lastLoanCalcSummary) return;
+
+  if ($("recordType")) $("recordType").value = lastLoanCalcSummary.mappedEntryType;
   if ($("product")) {
     const opts = [...$("product").options].map(o => o.value);
-    if (opts.includes(latestCalcSummary.product)) $("product").value = latestCalcSummary.product;
+    if (opts.includes(lastLoanCalcSummary.mappedEntryProduct)) {
+      $("product").value = lastLoanCalcSummary.mappedEntryProduct;
+    }
   }
-  if ($("amount")) $("amount").value = latestCalcSummary.amount;
+  if ($("amount")) $("amount").value = Number(lastLoanCalcSummary.principal || 0).toFixed(2);
   if ($("notes")) {
-    const prev = $("notes").value.trim();
-    $("notes").value = prev ? `${prev}\n${latestCalcSummary.notes}` : latestCalcSummary.notes;
+    const line = `[Calc: ${lastLoanCalcSummary.productLabel} | Term ${lastLoanCalcSummary.termMonths}m | Est. Monthly ${money(lastLoanCalcSummary.monthlyInstallment)} | Upfront Fees ${money(lastLoanCalcSummary.serviceFee + lastLoanCalcSummary.insuranceFee)} | Net ${money(lastLoanCalcSummary.netDisbursed)}]`;
+    const cur = $("notes").value.trim();
+    $("notes").value = cur ? `${cur}\n${line}` : line;
   }
-  showTab("entry");
+
+  document.querySelector('[data-tab="entry"]')?.click();
+  $("client")?.focus();
 });
 
-updateCalcVisibility();
+toggleCustomPolicyFields();
 calculateLoanPolicy();
-
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js").catch(err => console.error("SW registration failed:", err));
-  });
-}
 </script>
 </body>
 </html>
