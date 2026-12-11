@@ -1,4 +1,4 @@
-html_code = """<!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -194,6 +194,7 @@ tr:hover td{background:#fcfbff}
       <button class="tab active" data-tab="dashboard">Dashboard</button>
       <button class="tab" data-tab="entry" id="tabEntryBtn">+ New Entry</button>
       <button class="tab" data-tab="records">Records Ledger</button>
+      <button class="tab" data-tab="calculator">Loan Calculator</button>
       <button class="tab" data-tab="reports">Formal Reports</button>
       <button class="tab" data-tab="settings">Branch & Admin</button>
     </nav>
@@ -351,6 +352,72 @@ tr:hover td{background:#fcfbff}
           </table>
         </div>
         <p class="muted" id="recordHint" style="margin-top:10px"></p>
+      </div>
+    </section>
+
+    <!-- LOAN CALCULATOR TAB -->
+    <section id="calculator" class="tabpage hidden">
+      <div class="card">
+        <div class="section-title">
+          <div>
+            <h3 style="margin:0">DIGAF Policy Loan & Eligibility Calculator</h3>
+            <p class="muted" style="margin:3px 0 0">Calculate Minda 30, Demoz Salary Advance, or Muya / Business loans under DIGAF policy rules and send results straight to a new entry.</p>
+          </div>
+          <span class="pill info">Policy Calculator</span>
+        </div>
+
+        <div class="formgrid" style="margin-top:12px">
+          <div>
+            <label>Policy Product Rule</label>
+            <select id="calcProduct">
+              <option value="minda_30">Minda 30 (Up to 1/3 Salary · Max 10,000 ETB · Tiered Fee · 0% Int.)</option>
+              <option value="demoz">Demoz Salary Advance (Up to 5x Salary · Max 150,000 ETB · 5% Fee · 1% Ins · 15.5% p.a.)</option>
+              <option value="muya_business">Muya / Business Loan (Custom Rate, Upfront Fee & Term)</option>
+            </select>
+          </div>
+          <div>
+            <label>Monthly Gross Salary (ETB) <span class="muted" style="font-weight:400">(for Salary Loans)</span></label>
+            <input id="calcSalary" type="number" min="0" step="50" value="18000" placeholder="e.g. 18000">
+          </div>
+          <div>
+            <label>Requested Loan Amount (ETB)</label>
+            <input id="calcAmount" type="number" min="0" step="50" value="6000" placeholder="e.g. 6000">
+          </div>
+          <div>
+            <label>Repayment Term (Months)</label>
+            <input id="calcTerm" type="number" min="1" max="36" step="1" value="6">
+          </div>
+          <div id="customPolicyFields" class="full hidden">
+            <div class="formgrid">
+              <div>
+                <label>Annual Interest Rate (% p.a.)</label>
+                <input id="calcAnnualRate" type="number" min="0" max="100" step="0.1" value="15.5">
+              </div>
+              <div>
+                <label>Upfront Service Charge (%)</label>
+                <input id="calcServicePct" type="number" min="0" max="50" step="0.1" value="5">
+              </div>
+              <div>
+                <label>Upfront Insurance (%)</label>
+                <input id="calcInsurancePct" type="number" min="0" max="20" step="0.1" value="1">
+              </div>
+              <div>
+                <label>Interest Calculation Method</label>
+                <select id="calcMethod">
+                  <option value="reducing">Reducing Balance (Monthly Amortization)</option>
+                  <option value="flat">Flat Monthly Interest</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="actions" style="margin-top:8px">
+          <button type="button" id="runCalcBtn">Calculate Loan</button>
+          <button type="button" class="gold-btn" id="applyCalcToEntryBtn">Use Amount & Summary in New Entry</button>
+        </div>
+
+        <div id="calcResultBox" class="report-box" style="margin-top:14px"></div>
       </div>
     </section>
 
@@ -656,7 +723,6 @@ function refresh() {
   $("openEsc").textContent = openEsc;
   $("gpsCount").textContent = gpsInside;
 
-  // Product breakdown
   const products = {};
   records.forEach(r => {
     const k = r.product || "Other";
@@ -668,7 +734,6 @@ function refresh() {
     .map(([p, v]) => `<div class="chartrow"><span>${esc(p)}</span><div class="bar"><span style="width:${(v / maxProd) * 100}%"></span></div><b>${money(v)}</b></div>`)
     .join("") || '<p class="muted">No records available yet.</p>';
 
-  // Record type breakdown
   const types = {};
   records.forEach(r => {
     const k = r.type || "Entry";
@@ -686,7 +751,6 @@ function refresh() {
     </div>`)
     .join("") || '<p class="muted">No activity recorded yet.</p>';
 
-  // Latest activity
   $("latest").innerHTML = records.slice()
     .sort((a, b) => (b.created || "").localeCompare(a.created || ""))
     .slice(0, 6)
@@ -1142,7 +1206,6 @@ function exportRowsToExcel(sourceList, suffix = "records") {
     "Notes": r.notes || ""
   }));
 
-  // Summary rows at top or separate summary sheet
   const wb = XLSX.utils.book_new();
   const wsData = XLSX.utils.json_to_sheet(rows);
   wsData["!cols"] = Object.keys(rows[0]).map(key => {
@@ -1151,7 +1214,6 @@ function exportRowsToExcel(sourceList, suffix = "records") {
   });
   XLSX.utils.book_append_sheet(wb, wsData, "Transactions");
 
-  // Product summary sheet
   const prodMap = {};
   sorted.forEach(r => {
     const k = r.product || "Other";
@@ -1197,6 +1259,225 @@ $("exportFilteredExcelBtn").onclick = () => exportRowsToExcel(getReportSubset(),
 $("backupJson").onclick = backupJsonFn;
 $("backupJson2").onclick = backupJsonFn;
 
+let latestCalcSummary = null;
+
+function getMinda30ServiceFee(amt) {
+  if (amt <= 0) return 0;
+  if (amt <= 1000) return 75;
+  if (amt <= 2500) return 200;
+  if (amt <= 5000) return 300;
+  return 575;
+}
+
+function updateCalcVisibility() {
+  const mode = $("calcProduct")?.value || "minda_30";
+  $("customPolicyFields")?.classList.toggle("hidden", mode !== "muya_business");
+  if (mode === "minda_30") {
+    $("calcTerm").value = 1;
+    $("calcTerm").max = 1;
+  } else if (mode === "demoz") {
+    if (Number($("calcTerm").value) < 3) $("calcTerm").value = 6;
+    if (Number($("calcTerm").value) > 15) $("calcTerm").value = 15;
+    $("calcTerm").max = 15;
+  } else {
+    $("calcTerm").max = 36;
+  }
+}
+
+function calculateLoanPolicy() {
+  const mode = $("calcProduct")?.value || "minda_30";
+  const salary = Math.max(0, Number($("calcSalary")?.value || 0));
+  const requestedAmt = Math.max(0, Number($("calcAmount")?.value || 0));
+  let months = Math.max(1, parseInt($("calcTerm")?.value || "1", 10));
+
+  let maxEligibleAmt = requestedAmt;
+  let eligibilityNote = "";
+  let policyLabel = "";
+  let entryProductName = "Demoz Salary Advance";
+  let upfrontService = 0;
+  let upfrontIns = 0;
+  let totalInterest = 0;
+  let monthlyInstallment = 0;
+  let netDisbursed = requestedAmt;
+  let totalRepayable = requestedAmt;
+  let scheduleRows = [];
+
+  if (mode === "minda_30") {
+    policyLabel = "Minda 30 (Up to 1/3 Salary · Max 10,000 ETB · 0% Interest)";
+    entryProductName = "Minda and Muya 365";
+    months = 1;
+    maxEligibleAmt = Math.min(10000, salary / 3);
+    const minSalaryMet = salary >= 1500;
+    const withinCap = requestedAmt <= maxEligibleAmt && requestedAmt <= 10000;
+    eligibilityNote = !minSalaryMet
+      ? `<span class="pill bad">Salary below 1,500 ETB policy minimum</span>`
+      : (withinCap
+          ? `<span class="pill ok">Eligible within 1/3 salary & 10,000 ETB cap (Max: ${money(maxEligibleAmt)})</span>`
+          : `<span class="pill warn">Exceeds 1/3 salary / 10,000 ETB cap (Max eligible: ${money(maxEligibleAmt)})</span>`);
+
+    upfrontService = requestedAmt > 0 ? getMinda30ServiceFee(requestedAmt) : 0;
+    upfrontIns = 0;
+    totalInterest = 0;
+    netDisbursed = Math.max(0, requestedAmt - upfrontService);
+    totalRepayable = requestedAmt;
+    monthlyInstallment = totalRepayable;
+    if (requestedAmt > 0) {
+      scheduleRows.push(`<tr><td>1 (Payday ≤30d)</td><td>${money(requestedAmt)}</td><td>${money(0)}</td><td><b>${money(totalRepayable)}</b></td><td>${money(0)}</td></tr>`);
+    }
+  } else if (mode === "demoz") {
+    policyLabel = "Demoz Salary Advance (Up to 5x Salary · Max 150,000 ETB · 5% Fee · 1% Ins · 15.5% p.a.)";
+    entryProductName = "Demoz Salary Advance";
+    months = Math.min(15, Math.max(3, months));
+    maxEligibleAmt = Math.min(150000, salary * 5);
+    const minSalaryMet = salary >= 1500;
+    const withinCap = requestedAmt <= maxEligibleAmt && requestedAmt <= 150000;
+    const maxInstallmentCap = salary / 3;
+
+    upfrontService = requestedAmt * 0.05;
+    upfrontIns = requestedAmt * 0.01;
+    netDisbursed = Math.max(0, requestedAmt - upfrontService - upfrontIns);
+
+    const monthlyRate = 0.155 / 12;
+    let bal = requestedAmt;
+    const principalStep = requestedAmt / months;
+
+    for (let m = 1; m <= months; m++) {
+      const interestStep = bal * monthlyRate;
+      const payment = principalStep + interestStep;
+      totalInterest += interestStep;
+      bal = Math.max(0, bal - principalStep);
+      scheduleRows.push(`<tr><td>Month ${m}</td><td>${money(principalStep)}</td><td>${money(interestStep)}</td><td><b>${money(payment)}</b></td><td>${money(bal)}</td></tr>`);
+    }
+
+    totalRepayable = requestedAmt + totalInterest;
+    monthlyInstallment = totalRepayable / months;
+
+    const withinInstallment = monthlyInstallment <= maxInstallmentCap;
+    if (!minSalaryMet) {
+      eligibilityNote = `<span class="pill bad">Salary below 1,500 ETB policy minimum</span>`;
+    } else if (!withinCap) {
+      eligibilityNote = `<span class="pill warn">Exceeds 5x salary / 150,000 ETB cap (Max principal: ${money(maxEligibleAmt)})</span>`;
+    } else if (!withinInstallment) {
+      eligibilityNote = `<span class="pill warn">Avg installment ${money(monthlyInstallment)} exceeds 1/3 salary (${money(maxInstallmentCap)}) — extend term</span>`;
+    } else {
+      eligibilityNote = `<span class="pill ok">Eligible under Demoz rules (Max principal: ${money(maxEligibleAmt)})</span>`;
+    }
+  } else {
+    policyLabel = "Muya / Business Loan (Custom Policy Parameters)";
+    entryProductName = "Muya Collateral";
+    const annualRate = Math.max(0, Number($("calcAnnualRate")?.value || 0)) / 100;
+    const svcPct = Math.max(0, Number($("calcServicePct")?.value || 0)) / 100;
+    const insPct = Math.max(0, Number($("calcInsurancePct")?.value || 0)) / 100;
+    const method = $("calcMethod")?.value || "reducing";
+
+    upfrontService = requestedAmt * svcPct;
+    upfrontIns = requestedAmt * insPct;
+    netDisbursed = Math.max(0, requestedAmt - upfrontService - upfrontIns);
+
+    const rMonthly = annualRate / 12;
+    if (method === "flat") {
+      const totalFlatInt = requestedAmt * annualRate * (months / 12);
+      const flatIntPerMonth = totalFlatInt / months;
+      const prinPerMonth = requestedAmt / months;
+      let bal = requestedAmt;
+      for (let m = 1; m <= months; m++) {
+        bal = Math.max(0, bal - prinPerMonth);
+        scheduleRows.push(`<tr><td>Month ${m}</td><td>${money(prinPerMonth)}</td><td>${money(flatIntPerMonth)}</td><td><b>${money(prinPerMonth + flatIntPerMonth)}</b></td><td>${money(bal)}</td></tr>`);
+      }
+      totalInterest = totalFlatInt;
+      totalRepayable = requestedAmt + totalInterest;
+      monthlyInstallment = totalRepayable / months;
+    } else {
+      if (rMonthly === 0) {
+        monthlyInstallment = requestedAmt / months;
+        totalInterest = 0;
+        let bal = requestedAmt;
+        for (let m = 1; m <= months; m++) {
+          bal = Math.max(0, bal - monthlyInstallment);
+          scheduleRows.push(`<tr><td>Month ${m}</td><td>${money(monthlyInstallment)}</td><td>${money(0)}</td><td><b>${money(monthlyInstallment)}</b></td><td>${money(bal)}</td></tr>`);
+        }
+        totalRepayable = requestedAmt;
+      } else {
+        monthlyInstallment = (requestedAmt * rMonthly) / (1 - Math.pow(1 + rMonthly, -months));
+        let bal = requestedAmt;
+        for (let m = 1; m <= months; m++) {
+          const intPart = bal * rMonthly;
+          const prinPart = Math.min(bal, monthlyInstallment - intPart);
+          totalInterest += intPart;
+          bal = Math.max(0, bal - prinPart);
+          scheduleRows.push(`<tr><td>Month ${m}</td><td>${money(prinPart)}</td><td>${money(intPart)}</td><td><b>${money(prinPart + intPart)}</b></td><td>${money(bal)}</td></tr>`);
+        }
+        totalRepayable = requestedAmt + totalInterest;
+      }
+    }
+    eligibilityNote = `<span class="pill ok">Calculated for ${months} month(s)</span>`;
+  }
+
+  const totalUpfrontDeductions = upfrontService + upfrontIns;
+  latestCalcSummary = {
+    amount: requestedAmt,
+    product: entryProductName,
+    notes: `[Loan Calc - ${policyLabel}] Principal: ${money(requestedAmt)} | Upfront Fees/Ins: ${money(totalUpfrontDeductions)} | Est. Net Disbursed: ${money(netDisbursed)} | Est. Installment: ${money(monthlyInstallment)} (${months} mo) | Total Repayable: ${money(totalRepayable)}`
+  };
+
+  $("calcResultBox").innerHTML = `
+    <div class="section-title">
+      <div>
+        <div style="font-size:12px;font-weight:700;color:var(--v)">LOAN CALCULATION SUMMARY</div>
+        <h4 style="margin:2px 0">${esc(policyLabel)}</h4>
+      </div>
+      <div>${eligibilityNote}</div>
+    </div>
+
+    <div class="kpi-strip">
+      <div class="kpi-mini"><small>Principal Amount</small><strong>${money(requestedAmt)}</strong></div>
+      <div class="kpi-mini"><small>Upfront Fees & Insurance</small><strong>${money(totalUpfrontDeductions)}</strong></div>
+      <div class="kpi-mini"><small>Est. Net Disbursed</small><strong>${money(netDisbursed)}</strong></div>
+      <div class="kpi-mini"><small>Total Repayable (${months} mo)</small><strong>${money(totalRepayable)}</strong></div>
+    </div>
+
+    <div class="muted" style="margin-bottom:8px">
+      Service Charge: <b>${money(upfrontService)}</b> · Life Insurance: <b>${money(upfrontIns)}</b> · Total Interest: <b>${money(totalInterest)}</b> · Avg/Est. Installment: <b>${money(monthlyInstallment)}</b>
+    </div>
+
+    <div class="tablewrap">
+      <table style="min-width:540px">
+        <thead><tr><th>Installment</th><th>Principal</th><th>Interest</th><th>Total Due</th><th>Remaining Principal</th></tr></thead>
+        <tbody>${scheduleRows.join("") || `<tr><td colspan="5" class="muted">Enter a loan amount above to view repayment schedule.</td></tr>`}</tbody>
+      </table>
+    </div>
+  `;
+}
+
+$("calcProduct")?.addEventListener("change", () => {
+  updateCalcVisibility();
+  calculateLoanPolicy();
+});
+["calcSalary", "calcAmount", "calcTerm", "calcAnnualRate", "calcServicePct", "calcInsurancePct", "calcMethod"].forEach(id => {
+  $(id)?.addEventListener("input", calculateLoanPolicy);
+  $(id)?.addEventListener("change", calculateLoanPolicy);
+});
+$("runCalcBtn")?.addEventListener("click", calculateLoanPolicy);
+
+$("applyCalcToEntryBtn")?.addEventListener("click", () => {
+  calculateLoanPolicy();
+  if (!latestCalcSummary) return;
+  if ($("recordType")) $("recordType").value = "Credit Application";
+  if ($("product")) {
+    const opts = [...$("product").options].map(o => o.value);
+    if (opts.includes(latestCalcSummary.product)) $("product").value = latestCalcSummary.product;
+  }
+  if ($("amount")) $("amount").value = latestCalcSummary.amount;
+  if ($("notes")) {
+    const prev = $("notes").value.trim();
+    $("notes").value = prev ? `${prev}\n${latestCalcSummary.notes}` : latestCalcSummary.notes;
+  }
+  showTab("entry");
+});
+
+updateCalcVisibility();
+calculateLoanPolicy();
+
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("./sw.js").catch(err => console.error("SW registration failed:", err));
@@ -1205,9 +1486,3 @@ if ("serviceWorker" in navigator) {
 </script>
 </body>
 </html>
-"""
-
-with open("index.html", "w", encoding="utf-8") as f:
-    f.write(html_code.strip() + "\n")
-
-print("Wrote index.html successfully. Bytes:", len(html_code))
