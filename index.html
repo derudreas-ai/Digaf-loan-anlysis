@@ -35,7 +35,9 @@
     <button type="submit" id="loginBtn" style="width:100%;margin-top:6px">Sign in</button>
   </form>
   <p id="loginError" style="color:var(--red);font-size:13px;margin-top:10px"></p>
-</section><section id="app" class="hidden">
+</section>
+
+<section id="app" class="hidden">
   <div class="section-title">
     <div>
       <h2 style="margin:0">Branch overview</h2>
@@ -176,14 +178,15 @@
   </section>
 </section>
 </main>
+
 <script type="module">
-import { initializeApp } from "https://gstatic.com";
-import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, createUserWithEmailAndPassword } from "https://gstatic.com";
-import { getFirestore, doc, getDoc, setDoc, addDoc, collection, query, where, onSnapshot, enableIndexedDbPersistence } from "https://gstatic.com";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, addDoc, collection, query, where, onSnapshot, enableIndexedDbPersistence } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyDGqOkTYVCl4PDvn0nhuXaZmT9b-Pauqhc",
-  authDomain: "https://firebaseapp.com",
+  authDomain: "digaf-credit-hub-c6f6c.firebaseapp.com",
   projectId: "digaf-credit-hub-c6f6c",
   storageBucket: "digaf-credit-hub-c6f6c.firebasestorage.app",
   messagingSenderId: "590084446784",
@@ -263,14 +266,14 @@ onAuthStateChanged(auth, async (user) => {
     $("login").classList.add("hidden");
     $("app").classList.remove("hidden");
     $("session").classList.remove("hidden");
-    $("who").textContent = userProfile.name + " • " + userProfile.role;
-    $("branchBanner").textContent = "ACCESS BEYOND LIMIT • " + userProfile.branchId.toUpperCase() + " BRANCH";
+    $("who").textContent = `${userProfile.name} • ${userProfile.role}`;
+    $("branchBanner").textContent = `ACCESS BEYOND LIMIT • ${userProfile.branchId.toUpperCase()} BRANCH`;
     $("today").textContent = new Date().toLocaleString();
 
     $("tabEntryBtn").classList.toggle("hidden", userProfile.role === "Auditor (Read only)");
     $("adminStaffCard").classList.toggle("hidden", !["Senior Loan Officer", "General Manager"].includes(userProfile.role));
     $("saveGeo").classList.toggle("hidden", !isBranchAdmin());
-    $("scopeHint").textContent = hasOversight() ? "Branch-wide data (" + userProfile.branchId + ")" : "Your personal records";
+    $("scopeHint").textContent = hasOversight() ? `Branch-wide data (${userProfile.branchId})` : "Your personal records";
 
     startRealtimeListeners();
     showTab("dashboard");
@@ -335,7 +338,7 @@ function refresh() {
   records.forEach(r => products[r.product] = (products[r.product] || 0) + Number(r.amount || 0));
   let max = Math.max(1, ...Object.values(products));
   $("productBars").innerHTML = Object.entries(products)
-    .map(([p, v]) => '<div class="chartrow"><span>' + esc(p) + '</span><div class="bar"><span style="width:' + (v / max * 100) + '%"></span></div><b>' + money(v) + '</b></div>')
+    .map(([p, v]) => `<div class="chartrow"><span>${esc(p)}</span><div class="bar"><span style="width:${v / max * 100}%"></span></div><b>${money(v)}</b></div>`)
     .join("") || '<p class="muted">No records yet.</p>';
 
   $("latest").innerHTML = records.slice()
@@ -349,7 +352,7 @@ function refresh() {
 }
 
 function card(r) {
-  return '<div class="entry"><b>' + esc(r.type) + ' • ' + esc(r.client) + '</b><div class="muted">' + esc(r.product) + ' · ' + money(r.amount) + ' · ' + esc(r.staff) + ' · ' + new Date(r.created).toLocaleString() + '</div><span class="pill ' + (r.status === "Resolved" ? "ok" : r.status === "Open" || r.status === "In progress" ? "warn" : "") + '">' + esc(r.status) + '</span></div>';
+  return `<div class="entry"><b>${esc(r.type)} • ${esc(r.client)}</b><div class="muted">${esc(r.product)} · ${money(r.amount)} · ${esc(r.staff)} · ${new Date(r.created).toLocaleString()}</div><span class="pill ${r.status === "Resolved" ? "ok" : r.status === "Open" || r.status === "In progress" ? "warn" : ""}">${esc(r.status)}</span></div>`;
 }
 
 function renderRecords() {
@@ -358,26 +361,24 @@ function renderRecords() {
     .filter(r => [r.client, r.product, r.staff, r.type, r.status].join(" ").toLowerCase().includes(q))
     .sort((a, b) => (b.created || "").localeCompare(a.created || ""));
 
-  $("recordsBody").innerHTML = list.map(r => 
-    "<tr>" +
-      "<td>" + new Date(r.created).toLocaleDateString() + "</td>" +
-      "<td>" + esc(r.type) + "<br><span class=\"muted\">" + esc(r.product) + "</span></td>" +
-      "<td>" + esc(r.client) + "</td>" +
-      "<td>" + money(r.amount) + "</td>" +
-      "<td>" + esc(r.staff) + "</td>" +
-      "<td>" + esc(r.status) + "</td>" +
-      "<td>" + esc(r.gps?.status || "Not checked") + "</td>" +
-    "</tr>"
-  ).join("");
+  $("recordsBody").innerHTML = list.map(r => `<tr>
+    <td>${new Date(r.created).toLocaleDateString()}</td>
+    <td>${esc(r.type)}<br><span class="muted">${esc(r.product)}</span></td>
+    <td>${esc(r.client)}</td>
+    <td>${money(r.amount)}</td>
+    <td>${esc(r.staff)}</td>
+    <td>${esc(r.status)}</td>
+    <td>${esc(r.gps?.status || "Not checked")}</td>
+  </tr>`).join("");
 
-  $("recordHint").textContent = "Showing " + list.length + " of " + records.length + " cloud records (" + (hasOversight() ? "Branch oversight view" : "Your own entries only") + ").";
+  $("recordHint").textContent = `Showing ${list.length} of ${records.length} cloud records (${hasOversight() ? "Branch oversight view" : "Your own entries only"}).`;
 }
 
 function renderOfficer() {
   let m = {};
   records.forEach(r => m[r.staff] = (m[r.staff] || 0) + 1);
   $("officerReport").innerHTML = Object.entries(m)
-    .map(([n, c]) => '<div class="entry">' + esc(n) + ' <b style="float:right">' + c + ' records</b></div>')
+    .map(([n, c]) => `<div class="entry">${esc(n)} <b style="float:right">${c} records</b></div>`)
     .join("") || '<p class="muted">No activity yet.</p>';
 }
 
@@ -425,4 +426,100 @@ $("entryForm").onsubmit = async (e) => {
 function distance(a, b, c, d) {
   let rad = x => x * Math.PI / 180, R = 6371, dl = rad(c - a), dn = rad(d - b);
   let x = Math.sin(dl / 2) ** 2 + Math.cos(rad(a)) * Math.cos(rad(c)) * Math.sin(dn / 2) ** 2;
+  return 2 * R * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x));
+}
 
+$("gpsBtn").onclick = () => {
+  if (!navigator.geolocation) return alert("GPS is not available in this browser.");
+  $("gpsText").textContent = "Requesting location permission…";
+  navigator.geolocation.getCurrentPosition(p => {
+    let c = p.coords, km = distance(c.latitude, c.longitude, geo.lat, geo.lng);
+    gps = { status: km <= geo.radius ? "INSIDE" : "OUTSIDE", lat: c.latitude, lng: c.longitude, accuracy: c.accuracy, distance: km, at: new Date().toISOString() };
+    $("gpsBadge").textContent = gps.status + " · " + km.toFixed(2) + " km";
+    $("gpsBadge").className = "pill " + (gps.status === "INSIDE" ? "ok" : "bad");
+    $("gpsText").textContent = "Accuracy ±" + Math.round(c.accuracy) + " m. Browser GPS is not tamper-proof.";
+  }, e => {
+    $("gpsText").textContent = "GPS error: " + e.message;
+  }, { enableHighAccuracy: true, timeout: 12000 });
+};
+
+$("saveGeo").onclick = async () => {
+  const newGeo = {
+    lat: Number($("geoLat").value),
+    lng: Number($("geoLng").value),
+    radius: Number($("geoRadius").value)
+  };
+  if (!Number.isFinite(newGeo.lat) || !Number.isFinite(newGeo.lng) || newGeo.lat < -90 || newGeo.lat > 90 || newGeo.lng < -180 || newGeo.lng > 180 || newGeo.radius <= 0) {
+    return alert("Enter valid geofence values.");
+  }
+  try {
+    await setDoc(doc(db, "branches", userProfile.branchId), newGeo, { merge: true });
+    $("geoSaved").textContent = "Branch geofence updated in cloud.";
+  } catch (err) {
+    alert("Could not save geofence: " + err.message);
+  }
+};
+
+$("newStaffForm").onsubmit = async (e) => {
+  e.preventDefault();
+  $("staffCreateStatus").textContent = "Creating staff account...";
+  $("createStaffBtn").disabled = true;
+
+  const sName = $("newStaffName").value.trim();
+  const sEmail = $("newStaffEmail").value.trim();
+  const sPass = $("newStaffPass").value;
+  const sRole = $("newStaffRole").value;
+  const sBranch = $("newStaffBranch").value.trim();
+
+  try {
+    const cred = await createUserWithEmailAndPassword(secondaryAuth, sEmail, sPass);
+    const newUid = cred.user.uid;
+    await signOut(secondaryAuth);
+
+    await setDoc(doc(db, "users", newUid), {
+      name: sName,
+      email: sEmail,
+      role: sRole,
+      branchId: sBranch
+    });
+
+    $("staffCreateStatus").textContent = `Success! Created ${sName} (${sRole}) in branch ${sBranch}.`;
+    e.target.reset();
+    $("newStaffBranch").value = userProfile.branchId;
+  } catch (err) {
+    $("staffCreateStatus").textContent = "Error: " + err.message;
+  } finally {
+    $("createStaffBtn").disabled = false;
+  }
+};
+
+$("search").oninput = renderRecords;
+
+function exportCsvFn() {
+  let rows = [["Date", "Type", "Product", "Reference", "Amount ETB", "Staff", "Role", "Branch", "Status", "Priority", "GPS", "Notes"],
+    ...records.map(r => [r.created, r.type, r.product, r.client, r.amount, r.staff, r.role, r.branchId, r.status, r.priority, r.gps?.status || "", r.notes])];
+  download("digaf_records.csv", rows.map(row => row.map(v => '"' + String(v ?? "").replace(/"/g, '""') + '"').join(",")).join("
+"), "text/csv");
+}
+function backupJsonFn() {
+  download("digaf_backup.json", JSON.stringify({ exportedAt: new Date().toISOString(), branch: userProfile?.branchId, records, geofence: geo }, null, 2), "application/json");
+}
+
+$("exportCsv").onclick = exportCsvFn;
+$("exportCsv2").onclick = exportCsvFn;
+$("backupJson").onclick = backupJsonFn;
+$("backupJson2").onclick = backupJsonFn;
+
+function download(name, data, type) {
+  let a = document.createElement("a"), u = URL.createObjectURL(new Blob([data], { type }));
+  a.href = u; a.download = name; a.click(); URL.revokeObjectURL(u);
+}
+
+$("runReport").onclick = () => {
+  let from = $("fromDate").value, to = $("toDate").value;
+  let list = records.filter(r => (!from || (r.created || "").slice(0, 10) >= from) && (!to || (r.created || "").slice(0, 10) <= to));
+  $("reportOutput").innerHTML = `<h3>${list.length} records · ${money(list.reduce((s, r) => s + Number(r.amount || 0), 0))}</h3><p>Open escalations: ${list.filter(r => r.status === "Open" || r.status === "In progress").length}</p><p>GPS inside: ${list.filter(r => r.gps?.status === "INSIDE").length}</p>`;
+};
+</script>
+</body>
+</html>
