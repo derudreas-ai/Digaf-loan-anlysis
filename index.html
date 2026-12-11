@@ -1,10 +1,11 @@
-<!doctype html>
+[12/12/2026 1:30 AM] Dere: <!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#4c1d95">
 <link rel="manifest" href="manifest.json">
 <title>DIGAF | Credit & Branch Performance Hub</title>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 <style>
 :root{--v:#4c1d95;--v2:#6d28d9;--gold:#d6a84f;--bg:#f5f3ff;--ink:#21143d;--muted:#716b7e;--line:#e7def8;--green:#087443;--red:#b42318;--amber:#a15c00}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,sans-serif}header{background:linear-gradient(115deg,#321064,#5b21b6);color:white;padding:18px max(16px,calc((100% - 1180px)/2));display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;border-bottom:4px solid var(--gold)}header h1{font-size:19px;margin:0}header small{opacity:.85}.wrap{max-width:1180px;margin:22px auto;padding:0 15px}.card{background:white;border:1px solid var(--line);border-radius:15px;padding:18px;margin-bottom:16px;box-shadow:0 5px 18px #3210640b}.hidden{display:none!important}.muted{color:var(--muted);font-size:13px}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.metric{background:#fff;border:1px solid var(--line);border-radius:13px;padding:15px}.metric small{color:var(--muted)}.metric strong{display:block;font-size:23px;margin-top:5px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:15px}.tab,button{border:0;border-radius:9px;padding:10px 14px;background:var(--v);color:white;font-weight:650;cursor:pointer}.tab{background:#eee8fb;color:var(--v)}.tab.active{background:var(--v);color:white}.secondary{background:#eee8fb;color:var(--v)}.danger{background:#fee4e2;color:var(--red)}label{display:block;font-weight:650;font-size:13px;margin:8px 0 5px}input,select,textarea{width:100%;padding:11px;border:1px solid #d8cde9;border-radius:9px;background:white;font:inherit;margin-bottom:8px}textarea{min-height:75px}.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.formgrid .full{grid-column:1/-1}.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.pill{display:inline-block;border-radius:30px;padding:4px 9px;font-size:11px;font-weight:750;background:#eee8fb;color:var(--v)}.pill.ok{background:#d9fbe9;color:var(--green)}.pill.warn{background:#fff0ce;color:var(--amber)}.pill.bad{background:#fee4e2;color:var(--red)}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:700px}th,td{text-align:left;padding:11px;border-bottom:1px solid var(--line);font-size:13px}th{color:var(--muted);background:#faf8ff}.entry{padding:12px;border:1px solid var(--line);border-radius:10px;margin-top:9px}.login{max-width:440px;margin:8vh auto}.notice{background:#fff8e8;border:1px solid #f2d69c;padding:12px;border-radius:10px;color:#704b00;font-size:13px}.section-title{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.bar{height:9px;background:#eee8fb;border-radius:20px;overflow:hidden}.bar span{display:block;height:100%;background:linear-gradient(90deg,var(--v2),var(--gold))}.chartrow{display:grid;grid-template-columns:120px 1fr 90px;gap:10px;align-items:center;margin:10px 0;font-size:13px}.gps-box{background:#faf8ff;border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:4px}.gps-box p{margin:6px 0 10px}
@@ -22,8 +23,7 @@
     <span id="who"></span> <button class="secondary" id="logout">Sign out</button>
   </div>
 </header>
-
-<main class="wrap">
+[12/12/2026 1:30 AM] Dere: <main class="wrap">
 <section id="login" class="card login">
   <h2>Secure Workspace Access</h2>
   <p class="muted">Sign in with your authorized DIGAF staff email and password.</p>
@@ -46,6 +46,7 @@
     <div class="actions">
       <span class="pill ok" id="storageStatus">Cloud connected</span>
       <button class="secondary" id="exportCsv">Export CSV</button>
+      <button class="secondary" id="exportExcel">Export Excel</button>
       <button class="secondary" id="backupJson">Backup JSON</button>
     </div>
   </div>
@@ -86,7 +87,7 @@
           <div><label>Follow-up date</label><input id="followDate" type="date"></div>
           <div><label>Priority</label><select id="priority"><option>Normal</option><option>High</option><option>Urgent</option></select></div>
           <div><label>Escalation status</label><select id="status"><option>Not applicable</option><option>Open</option><option>In progress</option><option>Resolved</option></select></div>
-          <div class="full"><label>Notes / action required</label><textarea id="notes" placeholder="Brief activity notes or escalation reason"></textarea></div>
+[12/12/2026 1:30 AM] Dere: <div class="full"><label>Notes / action required</label><textarea id="notes" placeholder="Brief activity notes or escalation reason"></textarea></div>
           <div class="full">
             <div class="gps-box">
               <strong>Field GPS check-in</strong> <span id="gpsBadge" class="pill">Not checked</span>
@@ -167,11 +168,11 @@
         <p class="muted" id="staffCreateStatus"></p>
       </form>
     </div>
-
-    <div class="card">
+[12/12/2026 1:30 AM] Dere: <div class="card">
       <h3>Data export</h3>
       <div class="actions">
         <button class="secondary" id="exportCsv2">Download CSV Report</button>
+        <button class="secondary" id="exportExcel2">Download Excel Report</button>
         <button class="secondary" id="backupJson2">Download JSON Backup</button>
       </div>
     </div>
@@ -268,15 +269,14 @@ onAuthStateChanged(auth, async (user) => {
     $("login").classList.add("hidden");
     $("app").classList.remove("hidden");
     $("session").classList.remove("hidden");
-    $("who").textContent = `${userProfile.name} • ${userProfile.role}`;
-    $("branchBanner").textContent = `ACCESS BEYOND LIMIT • ${branchId.toUpperCase()} BRANCH`;
+    $("who").textContent = ${userProfile.name} • ${userProfile.role};
+    $("branchBanner").textContent = ACCESS BEYOND LIMIT • ${branchId.toUpperCase()} BRANCH;
     $("today").textContent = new Date().toLocaleString();
     $("newStaffBranch").value = branchId;
-
-    $("tabEntryBtn").classList.toggle("hidden", userProfile.role === "Auditor (Read only)");
+[12/12/2026 1:30 AM] Dere: $("tabEntryBtn").classList.toggle("hidden", userProfile.role === "Auditor (Read only)");
     $("adminStaffCard").classList.toggle("hidden", !["Senior Loan Officer", "General Manager"].includes(userProfile.role));
     $("saveGeo").classList.toggle("hidden", !isBranchAdmin());
-    $("scopeHint").textContent = hasOversight() ? `Branch-wide data (${branchId})` : "Your personal records";
+    $("scopeHint").textContent = hasOversight() ? Branch-wide data (${branchId}) : "Your personal records";
 
     startRealtimeListeners();
     showTab("dashboard");
@@ -338,14 +338,14 @@ function refresh() {
   $("gpsCount").textContent = records.filter(r => r.gps?.status === "INSIDE").length;
 
   let products = {};
-  records.forEach(r => products[r.product] = (products[r.product] || 0) + Number(r.amount || 0));
+  records.forEach(r => products[r.product] = (products[r.product]  0) + Number(r.amount  0));
   let max = Math.max(1, ...Object.values(products));
   $("productBars").innerHTML = Object.entries(products)
-    .map(([p, v]) => `<div class="chartrow"><span>${esc(p)}</span><div class="bar"><span style="width:${v / max * 100}%"></span></div><b>${money(v)}</b></div>`)
+    .map(([p, v]) => <div class="chartrow"><span>${esc(p)}</span><div class="bar"><span style="width:${v / max * 100}%"></span></div><b>${money(v)}</b></div>)
     .join("") || '<p class="muted">No records yet.</p>';
 
   $("latest").innerHTML = records.slice()
-    .sort((a, b) => (b.created || "").localeCompare(a.created || ""))
+    .sort((a, b) => (b.created  "").localeCompare(a.created  ""))
     .slice(0, 5)
     .map(card)
     .join("") || '<p class="muted">No activity recorded yet.</p>';
@@ -355,16 +355,15 @@ function refresh() {
 }
 
 function card(r) {
-  return `<div class="entry"><b>${esc(r.type)} • ${esc(r.client)}</b><div class="muted">${esc(r.product)} · ${money(r.amount)} · ${esc(r.staff)} · ${new Date(r.created).toLocaleString()}</div><span class="pill ${r.status === "Resolved" ? "ok" : r.status === "Open" || r.status === "In progress" ? "warn" : ""}">${esc(r.status)}</span></div>`;
+  return <div class="entry"><b>${esc(r.type)} • ${esc(r.client)}</b><div class="muted">${esc(r.product)} · ${money(r.amount)} · ${esc(r.staff)} · ${new Date(r.created).toLocaleString()}</div><span class="pill ${r.status === "Resolved" ? "ok" : r.status === "Open" || r.status === "In progress" ? "warn" : ""}">${esc(r.status)}</span></div>;
 }
 
 function renderRecords() {
   let q = ($("search")?.value || "").toLowerCase();
   let list = records
     .filter(r => [r.client, r.product, r.staff, r.type, r.status].join(" ").toLowerCase().includes(q))
-    .sort((a, b) => (b.created || "").localeCompare(a.created || ""));
-
-  $("recordsBody").innerHTML = list.map(r => `<tr>
+    .sort((a, b) => (b.created  "").localeCompare(a.created  ""));
+[12/12/2026 1:30 AM] Dere: $("recordsBody").innerHTML = list.map(r => <tr>
     <td>${new Date(r.created).toLocaleDateString()}</td>
     <td>${esc(r.type)}<br><span class="muted">${esc(r.product)}</span></td>
     <td>${esc(r.client)}</td>
@@ -372,16 +371,16 @@ function renderRecords() {
     <td>${esc(r.staff)}</td>
     <td>${esc(r.status)}</td>
     <td>${esc(r.gps?.status || "Not checked")}</td>
-  </tr>`).join("");
+  </tr>).join("");
 
-  $("recordHint").textContent = `Showing ${list.length} of ${records.length} cloud records (${hasOversight() ? "Branch oversight view" : "Your own entries only"}).`;
+  $("recordHint").textContent = Showing ${list.length} of ${records.length} cloud records (${hasOversight() ? "Branch oversight view" : "Your own entries only"}).;
 }
 
 function renderOfficer() {
   let m = {};
   records.forEach(r => m[r.staff] = (m[r.staff] || 0) + 1);
   $("officerReport").innerHTML = Object.entries(m)
-    .map(([n, c]) => `<div class="entry">${esc(n)} <b style="float:right">${c} records</b></div>`)
+    .map(([n, c]) => <div class="entry">${esc(n)} <b style="float:right">${c} records</b></div>)
     .join("") || '<p class="muted">No activity yet.</p>';
 }
 
@@ -428,7 +427,7 @@ $("entryForm").onsubmit = async (e) => {
 
 function distance(a, b, c, d) {
   let rad = x => x * Math.PI / 180, R = 6371, dl = rad(c - a), dn = rad(d - b);
-  let x = Math.sin(dl / 2) ** 2 + Math.cos(rad(a)) * Math.cos(rad(c)) * Math.sin(dn / 2) ** 2;
+  let x = Math.sin(dl / 2)  2 + Math.cos(rad(a)) * Math.cos(rad(c)) * Math.sin(dn / 2)  2;
   return 2 * R * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x));
 }
 
@@ -452,7 +451,7 @@ $("saveGeo").onclick = async () => {
     lng: Number($("geoLng").value),
     radius: Number($("geoRadius").value)
   };
-  if (!Number.isFinite(newGeo.lat) || !Number.isFinite(newGeo.lng) || newGeo.lat < -90 || newGeo.lat > 90 || newGeo.lng < -180 || newGeo.lng > 180 || newGeo.radius <= 0) {
+  if (!Number.isFinite(newGeo.lat)  !Number.isFinite(newGeo.lng)  newGeo.lat < -90  newGeo.lat > 90  newGeo.lng < -180  newGeo.lng > 180  newGeo.radius <= 0) {
     return alert("Enter valid geofence values.");
   }
   try {
@@ -467,8 +466,7 @@ $("newStaffForm").onsubmit = async (e) => {
   e.preventDefault();
   $("staffCreateStatus").textContent = "Creating staff account...";
   $("createStaffBtn").disabled = true;
-
-  const sName = $("newStaffName").value.trim();
+[12/12/2026 1:30 AM] Dere: const sName = $("newStaffName").value.trim();
   const sEmail = $("newStaffEmail").value.trim();
   const sPass = $("newStaffPass").value;
   const sRole = $("newStaffRole").value;
@@ -486,7 +484,7 @@ $("newStaffForm").onsubmit = async (e) => {
       branchId: sBranch
     });
 
-    $("staffCreateStatus").textContent = `Success! Created ${sName} (${sRole}) in branch ${sBranch}.`;
+    $("staffCreateStatus").textContent = Success! Created ${sName} (${sRole}) in branch ${sBranch}.;
     e.target.reset();
     $("newStaffBranch").value = userProfile.branchId;
   } catch (err) {
@@ -503,12 +501,50 @@ function exportCsvFn() {
     ...records.map(r => [r.created, r.type, r.product, r.client, r.amount, r.staff, r.role, r.branchId, r.status, r.priority, r.gps?.status || "", r.notes])];
   download("digaf_records.csv", rows.map(row => row.map(v => '"' + String(v ?? "").replace(/"/g, '""') + '"').join(",")).join("\n"), "text/csv");
 }
+function exportExcelFn() {
+  if (!window.XLSX) return alert("Excel library failed to load. Check your connection and reload.");
+  if (!records.length) return alert("No records available to export.");
+
+  const sorted = records.slice().sort((a, b) => (b.created  "").localeCompare(a.created  ""));
+  const rows = sorted.map(r => ({
+    "Date": r.created ? new Date(r.created).toLocaleString() : "",
+    "Type": r.type || "",
+    "Product": r.product || "",
+    "Reference": r.client || "",
+    "Client / Business": r.clientName || "",
+    "Amount (ETB)": Number(r.amount || 0),
+    "Staff": r.staff || "",
+    "Role": r.role || "",
+    "Branch": r.branchId || "",
+    "Status": r.status || "",
+    "Priority": r.priority || "",
+    "Follow-up Date": r.followDate || "",
+    "GPS Status": r.gps?.status || "Not checked",
+    "GPS Distance (km)": typeof r.gps?.distance === "number" ? Number(r.gps.distance.toFixed(2)) : "",
+    "Notes": r.notes || ""
+  }));
+
+  const ws = XLSX.utils.json_to_sheet(rows);
+  ws["!cols"] = Object.keys(rows[0]).map(key => {
+    const maxLen = Math.max(key.length, ...rows.map(row => String(row[key] ?? "").length));
+    return { wch: Math.min(Math.max(maxLen + 3, 12), 45) };
+  });
+
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "Branch_Records");
+
+  const today = new Date().toISOString().slice(0, 10);
+  const branchTag = (userProfile?.branchId || "branch").replace(/[^a-z0-9_-]/gi, "_");
+  XLSX.writeFile(wb, digaf_${branchTag}_records_${today}.xlsx);
+}
 function backupJsonFn() {
   download("digaf_backup.json", JSON.stringify({ exportedAt: new Date().toISOString(), branch: userProfile?.branchId, records, geofence: geo }, null, 2), "application/json");
 }
 
 $("exportCsv").onclick = exportCsvFn;
 $("exportCsv2").onclick = exportCsvFn;
+$("exportExcel").onclick = exportExcelFn;
+$("exportExcel2").onclick = exportExcelFn;
 $("backupJson").onclick = backupJsonFn;
 $("backupJson2").onclick = backupJsonFn;
 
@@ -519,8 +555,8 @@ function download(name, data, type) {
 
 $("runReport").onclick = () => {
   let from = $("fromDate").value, to = $("toDate").value;
-  let list = records.filter(r => (!from || (r.created || "").slice(0, 10) >= from) && (!to || (r.created || "").slice(0, 10) <= to));
-  $("reportOutput").innerHTML = `<h3>${list.length} records · ${money(list.reduce((s, r) => s + Number(r.amount || 0), 0))}</h3><p>Open escalations: ${list.filter(r => r.status === "Open" || r.status === "In progress").length}</p><p>GPS inside: ${list.filter(r => r.gps?.status === "INSIDE").length}</p>`;
+  let list = records.filter(r => (!from  (r.created  "").slice(0, 10) >= from) && (!to  (r.created  "").slice(0, 10) <= to));
+  $("reportOutput").innerHTML = <h3>${list.length} records · ${money(list.reduce((s, r) => s + Number(r.amount || 0), 0))}</h3><p>Open escalations: ${list.filter(r => r.status === "Open" || r.status === "In progress").length}</p><p>GPS inside: ${list.filter(r => r.gps?.status === "INSIDE").length}</p>;
 };
 </script>
 </body>
