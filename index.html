@@ -7,7 +7,7 @@
 <title>DIGAF | Credit & Branch Performance Hub</title>
 <style>
 :root{--v:#4c1d95;--v2:#6d28d9;--gold:#d6a84f;--bg:#f5f3ff;--ink:#21143d;--muted:#716b7e;--line:#e7def8;--green:#087443;--red:#b42318;--amber:#a15c00}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,sans-serif}header{background:linear-gradient(115deg,#321064,#5b21b6);color:white;padding:18px max(16px,calc((100% - 1180px)/2));display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;border-bottom:4px solid var(--gold)}header h1{font-size:19px;margin:0}header small{opacity:.85}.wrap{max-width:1180px;margin:22px auto;padding:0 15px}.card{background:white;border:1px solid var(--line);border-radius:15px;padding:18px;margin-bottom:16px;box-shadow:0 5px 18px #3210640b}.hidden{display:none!important}.muted{color:var(--muted);font-size:13px}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.metric{background:#fff;border:1px solid var(--line);border-radius:13px;padding:15px}.metric small{color:var(--muted)}.metric strong{display:block;font-size:23px;margin-top:5px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:15px}.tab,button{border:0;border-radius:9px;padding:10px 14px;background:var(--v);color:white;font-weight:650;cursor:pointer}.tab{background:#eee8fb;color:var(--v)}.tab.active{background:var(--v);color:white}.secondary{background:#eee8fb;color:var(--v)}.danger{background:#fee4e2;color:var(--red)}label{display:block;font-weight:650;font-size:13px;margin:8px 0 5px}input,select,textarea{width:100%;padding:11px;border:1px solid #d8cde9;border-radius:9px;background:white;font:inherit;margin-bottom:8px}textarea{min-height:75px}.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.formgrid .full{grid-column:1/-1}.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.pill{display:inline-block;border-radius:30px;padding:4px 9px;font-size:11px;font-weight:750;background:#eee8fb;color:var(--v)}.pill.ok{background:#d9fbe9;color:var(--green)}.pill.warn{background:#fff0ce;color:var(--amber)}.pill.bad{background:#fee4e2;color:var(--red)}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:700px}th,td{text-align:left;padding:11px;border-bottom:1px solid var(--line);font-size:13px}th{color:var(--muted);background:#faf8ff}.entry{padding:12px;border:1px solid var(--line);border-radius:10px;margin-top:9px}.login{max-width:440px;margin:8vh auto}.notice{background:#fff8e8;border:1px solid #f2d69c;padding:12px;border-radius:10px;color:#704b00;font-size:13px}.section-title{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.bar{height:9px;background:#eee8fb;border-radius:20px;overflow:hidden}.bar span{display:block;height:100%;background:linear-gradient(90deg,var(--v2),var(--gold))}.chartrow{display:grid;grid-template-columns:120px 1fr 90px;gap:10px;align-items:center;margin:10px 0;font-size:13px}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,sans-serif}header{background:linear-gradient(115deg,#321064,#5b21b6);color:white;padding:18px max(16px,calc((100% - 1180px)/2));display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;border-bottom:4px solid var(--gold)}header h1{font-size:19px;margin:0}header small{opacity:.85}.wrap{max-width:1180px;margin:22px auto;padding:0 15px}.card{background:white;border:1px solid var(--line);border-radius:15px;padding:18px;margin-bottom:16px;box-shadow:0 5px 18px #3210640b}.hidden{display:none!important}.muted{color:var(--muted);font-size:13px}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.metric{background:#fff;border:1px solid var(--line);border-radius:13px;padding:15px}.metric small{color:var(--muted)}.metric strong{display:block;font-size:23px;margin-top:5px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:15px}.tab,button{border:0;border-radius:9px;padding:10px 14px;background:var(--v);color:white;font-weight:650;cursor:pointer}.tab{background:#eee8fb;color:var(--v)}.tab.active{background:var(--v);color:white}.secondary{background:#eee8fb;color:var(--v)}.danger{background:#fee4e2;color:var(--red)}label{display:block;font-weight:650;font-size:13px;margin:8px 0 5px}input,select,textarea{width:100%;padding:11px;border:1px solid #d8cde9;border-radius:9px;background:white;font:inherit;margin-bottom:8px}textarea{min-height:75px}.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.formgrid .full{grid-column:1/-1}.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.pill{display:inline-block;border-radius:30px;padding:4px 9px;font-size:11px;font-weight:750;background:#eee8fb;color:var(--v)}.pill.ok{background:#d9fbe9;color:var(--green)}.pill.warn{background:#fff0ce;color:var(--amber)}.pill.bad{background:#fee4e2;color:var(--red)}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:700px}th,td{text-align:left;padding:11px;border-bottom:1px solid var(--line);font-size:13px}th{color:var(--muted);background:#faf8ff}.entry{padding:12px;border:1px solid var(--line);border-radius:10px;margin-top:9px}.login{max-width:440px;margin:8vh auto}.notice{background:#fff8e8;border:1px solid #f2d69c;padding:12px;border-radius:10px;color:#704b00;font-size:13px}.section-title{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.bar{height:9px;background:#eee8fb;border-radius:20px;overflow:hidden}.bar span{display:block;height:100%;background:linear-gradient(90deg,var(--v2),var(--gold))}.chartrow{display:grid;grid-template-columns:120px 1fr 90px;gap:10px;align-items:center;margin:10px 0;font-size:13px}.gps-box{background:#faf8ff;border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:4px}.gps-box p{margin:6px 0 10px}
 @media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.formgrid{grid-template-columns:1fr}.formgrid .full{grid-column:auto}.wrap{margin:12px auto}.card{padding:14px}header{padding:15px}.metric strong{font-size:19px}}
 @media(max-width:390px){.grid{grid-template-columns:1fr 1fr}.metric{padding:11px}}
 </style>
@@ -262,18 +262,21 @@ onAuthStateChanged(auth, async (user) => {
 
     currentUser = user;
     userProfile = snap.data();
+    const branchId = userProfile.branchId || "dire_dawa";
+    userProfile.branchId = branchId;
 
     $("login").classList.add("hidden");
     $("app").classList.remove("hidden");
     $("session").classList.remove("hidden");
     $("who").textContent = `${userProfile.name} • ${userProfile.role}`;
-    $("branchBanner").textContent = `ACCESS BEYOND LIMIT • ${userProfile.branchId.toUpperCase()} BRANCH`;
+    $("branchBanner").textContent = `ACCESS BEYOND LIMIT • ${branchId.toUpperCase()} BRANCH`;
     $("today").textContent = new Date().toLocaleString();
+    $("newStaffBranch").value = branchId;
 
     $("tabEntryBtn").classList.toggle("hidden", userProfile.role === "Auditor (Read only)");
     $("adminStaffCard").classList.toggle("hidden", !["Senior Loan Officer", "General Manager"].includes(userProfile.role));
     $("saveGeo").classList.toggle("hidden", !isBranchAdmin());
-    $("scopeHint").textContent = hasOversight() ? `Branch-wide data (${userProfile.branchId})` : "Your personal records";
+    $("scopeHint").textContent = hasOversight() ? `Branch-wide data (${branchId})` : "Your personal records";
 
     startRealtimeListeners();
     showTab("dashboard");
@@ -498,8 +501,7 @@ $("search").oninput = renderRecords;
 function exportCsvFn() {
   let rows = [["Date", "Type", "Product", "Reference", "Amount ETB", "Staff", "Role", "Branch", "Status", "Priority", "GPS", "Notes"],
     ...records.map(r => [r.created, r.type, r.product, r.client, r.amount, r.staff, r.role, r.branchId, r.status, r.priority, r.gps?.status || "", r.notes])];
-  download("digaf_records.csv", rows.map(row => row.map(v => '"' + String(v ?? "").replace(/"/g, '""') + '"').join(",")).join("
-"), "text/csv");
+  download("digaf_records.csv", rows.map(row => row.map(v => '"' + String(v ?? "").replace(/"/g, '""') + '"').join(",")).join("\n"), "text/csv");
 }
 function backupJsonFn() {
   download("digaf_backup.json", JSON.stringify({ exportedAt: new Date().toISOString(), branch: userProfile?.branchId, records, geofence: geo }, null, 2), "application/json");
