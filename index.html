@@ -1,184 +1,485 @@
-<!doctype html>
+html_code = """<!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#4c1d95">
 <link rel="manifest" href="manifest.json">
-<title>DIGAF | Credit & Branch Performance Hub</title>
+<title>DIGAF Micro Credit Provider | Credit & Branch Performance Hub</title>
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 <style>
-:root{--v:#4c1d95;--v2:#6d28d9;--gold:#d6a84f;--bg:#f5f3ff;--ink:#21143d;--muted:#716b7e;--line:#e7def8;--green:#087443;--red:#b42318;--amber:#a15c00}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,sans-serif}header{background:linear-gradient(115deg,#321064,#5b21b6);color:white;padding:18px max(16px,calc((100% - 1180px)/2));display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;border-bottom:4px solid var(--gold)}header h1{font-size:19px;margin:0}header small{opacity:.85}.wrap{max-width:1180px;margin:22px auto;padding:0 15px}.card{background:white;border:1px solid var(--line);border-radius:15px;padding:18px;margin-bottom:16px;box-shadow:0 5px 18px #3210640b}.hidden{display:none!important}.muted{color:var(--muted);font-size:13px}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.metric{background:#fff;border:1px solid var(--line);border-radius:13px;padding:15px}.metric small{color:var(--muted)}.metric strong{display:block;font-size:23px;margin-top:5px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:15px}.tab,button{border:0;border-radius:9px;padding:10px 14px;background:var(--v);color:white;font-weight:650;cursor:pointer}.tab{background:#eee8fb;color:var(--v)}.tab.active{background:var(--v);color:white}.secondary{background:#eee8fb;color:var(--v)}.danger{background:#fee4e2;color:var(--red)}label{display:block;font-weight:650;font-size:13px;margin:8px 0 5px}input,select,textarea{width:100%;padding:11px;border:1px solid #d8cde9;border-radius:9px;background:white;font:inherit;margin-bottom:8px}textarea{min-height:75px}.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.formgrid .full{grid-column:1/-1}.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.pill{display:inline-block;border-radius:30px;padding:4px 9px;font-size:11px;font-weight:750;background:#eee8fb;color:var(--v)}.pill.ok{background:#d9fbe9;color:var(--green)}.pill.warn{background:#fff0ce;color:var(--amber)}.pill.bad{background:#fee4e2;color:var(--red)}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:700px}th,td{text-align:left;padding:11px;border-bottom:1px solid var(--line);font-size:13px}th{color:var(--muted);background:#faf8ff}.entry{padding:12px;border:1px solid var(--line);border-radius:10px;margin-top:9px}.login{max-width:440px;margin:8vh auto}.notice{background:#fff8e8;border:1px solid #f2d69c;padding:12px;border-radius:10px;color:#704b00;font-size:13px}.section-title{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.bar{height:9px;background:#eee8fb;border-radius:20px;overflow:hidden}.bar span{display:block;height:100%;background:linear-gradient(90deg,var(--v2),var(--gold))}.chartrow{display:grid;grid-template-columns:120px 1fr 90px;gap:10px;align-items:center;margin:10px 0;font-size:13px}.gps-box{background:#faf8ff;border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:4px}.gps-box p{margin:6px 0 10px}
-@media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.formgrid{grid-template-columns:1fr}.formgrid .full{grid-column:auto}.wrap{margin:12px auto}.card{padding:14px}header{padding:15px}.metric strong{font-size:19px}}
-@media(max-width:390px){.grid{grid-template-columns:1fr 1fr}.metric{padding:11px}}
+:root{
+  --v:#4c1d95;
+  --v2:#6d28d9;
+  --v-dark:#2e0f5c;
+  --gold:#d6a84f;
+  --gold-soft:#fdf6e7;
+  --bg:#f5f3ff;
+  --ink:#1e1338;
+  --muted:#6c657c;
+  --line:#e5dcf7;
+  --green:#087443;
+  --green-bg:#d9fbe9;
+  --red:#b42318;
+  --red-bg:#fee4e2;
+  --amber:#a15c00;
+  --amber-bg:#fff0ce;
+  --blue:#175cd3;
+  --blue-bg:#eff8ff;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:linear-gradient(115deg,var(--v-dark),#4c1d95 58%,#6d28d9);color:#fff;padding:16px max(16px,calc((100% - 1220px)/2));display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;border-bottom:4px solid var(--gold)}
+.brand-wrap{display:flex;align-items:center;gap:12px}
+.brand-logo{width:46px;height:46px;border-radius:12px;object-fit:cover;border:2px solid var(--gold);background:#fff;flex:none}
+header h1{font-size:18px;margin:0;letter-spacing:.2px}
+header small{opacity:.88;display:block;font-size:12px;margin-top:2px}
+.session-box{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.role-chip{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.24);padding:5px 10px;border-radius:999px;font-size:12px;font-weight:600}
+.wrap{max-width:1220px;margin:20px auto;padding:0 15px}
+.card{background:#fff;border:1px solid var(--line);border-radius:15px;padding:18px;margin-bottom:16px;box-shadow:0 5px 18px rgba(50,16,100,.05)}
+.hidden{display:none!important}
+.muted{color:var(--muted);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.metric{background:#fff;border:1px solid var(--line);border-radius:13px;padding:15px;position:relative;overflow:hidden}
+.metric::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--v),var(--gold))}
+.metric small{color:var(--muted);font-size:12px}
+.metric strong{display:block;font-size:22px;margin-top:5px;color:var(--ink)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:15px}
+.tab,button{border:0;border-radius:9px;padding:10px 14px;background:var(--v);color:#fff;font-weight:650;cursor:pointer;transition:.15s ease}
+.tab:hover,button:hover{filter:brightness(.97)}
+.tab{background:#eee8fb;color:var(--v)}
+.tab.active{background:var(--v);color:#fff;box-shadow:0 3px 10px rgba(76,29,149,.22)}
+.secondary{background:#eee8fb;color:var(--v)}
+.gold-btn{background:var(--gold);color:#21143d}
+.danger{background:var(--red-bg);color:var(--red)}
+label{display:block;font-weight:650;font-size:13px;margin:6px 0 4px}
+input,select,textarea{width:100%;padding:10px 11px;border:1px solid #d8cde9;border-radius:9px;background:#fff;font:inherit;margin-bottom:8px;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--v2);box-shadow:0 0 0 3px rgba(109,40,217,.12)}
+textarea{min-height:74px}
+.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.formgrid .full{grid-column:1/-1}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pill{display:inline-block;border-radius:30px;padding:4px 9px;font-size:11px;font-weight:750;background:#eee8fb;color:var(--v)}
+.pill.ok{background:var(--green-bg);color:var(--green)}
+.pill.warn{background:var(--amber-bg);color:var(--amber)}
+.pill.bad{background:var(--red-bg);color:var(--red)}
+.pill.info{background:var(--blue-bg);color:var(--blue)}
+.tablewrap{overflow:auto}
+table{width:100%;border-collapse:collapse;min-width:780px}
+th,td{text-align:left;padding:10px 11px;border-bottom:1px solid var(--line);font-size:13px;vertical-align:top}
+th{color:var(--muted);background:#faf8ff;font-weight:700}
+tr:hover td{background:#fcfbff}
+.entry{padding:12px 14px;border:1px solid var(--line);border-radius:11px;margin-top:9px;background:#fff}
+.entry-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.login{max-width:440px;margin:6vh auto}
+.section-title{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.bar{height:10px;background:#eee8fb;border-radius:20px;overflow:hidden}
+.bar span{display:block;height:100%;background:linear-gradient(90deg,var(--v2),var(--gold));border-radius:20px}
+.chartrow{display:grid;grid-template-columns:165px 1fr 125px;gap:10px;align-items:center;margin:10px 0;font-size:13px}
+.gps-box{background:#faf8ff;border:1px solid var(--line);border-radius:11px;padding:12px;margin-top:4px}
+.gps-box p{margin:6px 0 10px}
+.preset-bar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.preset-btn{padding:6px 10px;font-size:12px;border-radius:7px;background:#f3efff;color:var(--v)}
+.report-box{border:1px solid var(--line);border-radius:12px;padding:16px;background:#fcfbff;margin-top:12px}
+.kpi-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}
+.kpi-mini{background:#fff;border:1px solid var(--line);border-radius:10px;padding:11px}
+.kpi-mini small{color:var(--muted);font-size:11px;display:block}
+.kpi-mini strong{font-size:17px;margin-top:3px;display:block}
+
+/* Modal / Formal Voucher View */
+.modal-backdrop{position:fixed;inset:0;background:rgba(20,9,40,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:999}
+.modal-card{background:#fff;max-width:680px;width:100%;max-height:90vh;overflow:auto;border-radius:16px;padding:22px;box-shadow:0 20px 50px rgba(0,0,0,.28);border:2px solid var(--v)}
+.voucher-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border-bottom:2px solid var(--v);padding-bottom:12px;margin-bottom:14px}
+.voucher-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px;font-size:13px}
+.voucher-row{padding:6px 0;border-bottom:1px dashed #e5dcf7}
+.sig-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:26px;padding-top:12px}
+.sig-line{border-top:1px solid #444;padding-top:5px;font-size:12px;color:#444}
+
+@media print{
+  body{background:#fff!important}
+  header,.wrap,.modal-backdrop{display:none!important}
+  #printArea{display:block!important;position:static;background:#fff;padding:0;margin:0}
+  .no-print{display:none!important}
+}
+@media(max-width:820px){
+  .grid,.kpi-strip,.grid-3{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .grid-2,.formgrid,.voucher-grid,.sig-grid{grid-template-columns:1fr}
+  .chartrow{grid-template-columns:120px 1fr 95px}
+}
+@media(max-width:480px){
+  .grid,.kpi-strip{grid-template-columns:1fr 1fr}
+  .metric strong{font-size:18px}
+}
 </style>
 </head>
 <body>
 <header>
-  <div>
-    <h1>DIGAF | Credit & Branch Performance Hub</h1>
-    <small id="branchBanner">ACCESS BEYOND LIMIT • CLOUD SYNC</small>
+  <div class="brand-wrap">
+    <img src="icon-512.png" alt="DIGAF Micro Credit Provider Logo" class="brand-logo" onerror="this.style.display='none'">
+    <div>
+      <h1>DIGAF Micro Credit Provider</h1>
+      <small id="branchBanner">CREDIT & BRANCH PERFORMANCE HUB • DIRE DAWA & BRANCH NETWORK</small>
+    </div>
   </div>
-  <div id="session" class="hidden">
-    <span id="who"></span> <button class="secondary" id="logout">Sign out</button>
+  <div id="session" class="session-box hidden">
+    <span class="role-chip" id="who"></span>
+    <button class="secondary" id="logout">Sign out</button>
   </div>
 </header>
-  <main class="wrap">
-<section id="login" class="card login">
-  <h2>Secure Workspace Access</h2>
-  <p class="muted">Sign in with your authorized DIGAF staff email and password.</p>
-  <form id="loginForm">
-    <label>Staff Email</label>
-    <input id="email" type="email" required placeholder="name@digaf.et">
-    <label>Password</label>
-    <input id="password" type="password" required placeholder="••••••••">
-    <button type="submit" id="loginBtn" style="width:100%;margin-top:6px">Sign in</button>
-  </form>
-  <p id="loginError" style="color:var(--red);font-size:13px;margin-top:10px"></p>
-</section>
 
-<section id="app" class="hidden">
-  <div class="section-title">
-    <div>
-      <h2 style="margin:0">Branch overview</h2>
-      <p class="muted" id="today"></p>
+<main class="wrap">
+  <!-- Login Card -->
+  <section id="login" class="card login">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
+      <img src="icon-512.png" alt="DIGAF Logo" style="width:36px;height:36px;border-radius:8px;object-fit:cover" onerror="this.style.display='none'">
+      <div>
+        <h2 style="margin:0;font-size:20px">DIGAF Staff Portal</h2>
+        <span class="muted">Authorized credit & branch reporting</span>
+      </div>
     </div>
-    <div class="actions">
-      <span class="pill ok" id="storageStatus">Cloud connected</span>
-      <button class="secondary" id="exportCsv">Export CSV</button>
-      <button class="secondary" id="exportExcel">Export Excel</button>
-      <button class="secondary" id="backupJson">Backup JSON</button>
-    </div>
-  </div>
-
-  <div class="grid" style="margin:14px 0">
-    <div class="metric"><small>Total recorded value</small><strong id="totalValue">ETB 0</strong><small id="recordCount">0 records</small></div>
-    <div class="metric"><small>Credit entries</small><strong id="creditCount">0</strong><small>Applications / disbursement activity</small></div>
-    <div class="metric"><small>Escalations open</small><strong id="openEsc">0</strong><small>Needs follow-up</small></div>
-    <div class="metric"><small>GPS verified</small><strong id="gpsCount">0</strong><small>Inside configured geofence</small></div>
-  </div>
-
-  <nav class="tabs">
-    <button class="tab active" data-tab="dashboard">Dashboard</button>
-    <button class="tab" data-tab="entry" id="tabEntryBtn">New entry</button>
-    <button class="tab" data-tab="records">Records</button>
-    <button class="tab" data-tab="reports">Reports</button>
-    <button class="tab" data-tab="settings">Settings</button>
-  </nav>
-
-  <section id="dashboard" class="tabpage">
-    <div class="card">
-      <div class="section-title"><h3>Credit activity by product</h3><span class="muted" id="scopeHint">Real-time branch data</span></div>
-      <div id="productBars"></div>
-    </div>
-    <div class="card"><h3>Latest activity</h3><div id="latest"></div></div>
+    <p class="muted">Sign in with your DIGAF Micro Credit Provider credentials to submit, review, and export branch reports.</p>
+    <form id="loginForm">
+      <label>Staff Email</label>
+      <input id="email" type="email" required placeholder="name@digaf.et">
+      <label>Password</label>
+      <input id="password" type="password" required placeholder="••••••••">
+      <button type="submit" id="loginBtn" style="width:100%;margin-top:6px">Sign in</button>
+    </form>
+    <p id="loginError" style="color:var(--red);font-size:13px;margin-top:10px"></p>
   </section>
 
-  <section id="entry" class="tabpage hidden">
-    <div class="card">
-      <h3>New credit activity / escalation</h3>
-      <form id="entryForm">
-        <div class="formgrid">
-          <div><label>Record type</label><select id="recordType"><option>Credit Application</option><option>Loan Disbursement</option><option>Collection</option><option>Escalation</option><option>Field Visit</option></select></div>
-          <div><label>Loan product</label><select id="product"><option>Muya Collateral</option><option>Minda and Muya 365</option><option>Demoz Salary Advance</option><option>Business Loan</option><option>Other</option></select></div>
-          <div><label>Client / case reference *</label><input id="client" required placeholder="e.g. DD-2026-001"></div>
-          <div><label>Amount (ETB) *</label><input id="amount" type="number" min="0" step=".01" required placeholder="0.00"></div>
-          <div><label>Client / business name (optional)</label><input id="clientName" placeholder="Client or business name"></div>
-          <div><label>Follow-up date</label><input id="followDate" type="date"></div>
-          <div><label>Priority</label><select id="priority"><option>Normal</option><option>High</option><option>Urgent</option></select></div>
-          <div><label>Escalation status</label><select id="status"><option>Not applicable</option><option>Open</option><option>In progress</option><option>Resolved</option></select></div>
-<div class="full"><label>Notes / action required</label><textarea id="notes" placeholder="Brief activity notes or escalation reason"></textarea></div>
-          <div class="full">
-            <div class="gps-box">
-              <strong>Field GPS check-in</strong> <span id="gpsBadge" class="pill">Not checked</span>
-              <p class="muted" id="gpsText">Browser location permission is required for GPS verification.</p>
-              <button type="button" class="secondary" id="gpsBtn">Capture GPS</button>
+  <!-- Main Application -->
+  <section id="app" class="hidden">
+    <div class="section-title">
+      <div>
+        <h2 style="margin:0">Branch Performance Overview</h2>
+        <p class="muted" id="today" style="margin:2px 0 0"></p>
+      </div>
+      <div class="actions">
+        <span class="pill ok" id="storageStatus">Cloud connected</span>
+        <button class="secondary" id="exportCsv">CSV</button>
+        <button class="gold-btn" id="exportExcel">Excel (.xlsx)</button>
+        <button class="secondary" id="printSummaryBtn">Print Report</button>
+        <button class="secondary" id="backupJson">JSON Backup</button>
+      </div>
+    </div>
+
+    <div class="grid" style="margin:14px 0">
+      <div class="metric">
+        <small>Total Recorded Volume</small>
+        <strong id="totalValue">ETB 0</strong>
+        <small id="recordCount">0 records</small>
+      </div>
+      <div class="metric">
+        <small>Credit & Field Entries</small>
+        <strong id="creditCount">0</strong>
+        <small id="disbursementSub">Applications, disbursements & visits</small>
+      </div>
+      <div class="metric">
+        <small>Open Escalations</small>
+        <strong id="openEsc">0</strong>
+        <small>Open or in-progress items</small>
+      </div>
+      <div class="metric">
+        <small>GPS Inside Geofence</small>
+        <strong id="gpsCount">0</strong>
+        <small>Verified field check-ins</small>
+      </div>
+    </div>
+
+    <nav class="tabs">
+      <button class="tab active" data-tab="dashboard">Dashboard</button>
+      <button class="tab" data-tab="entry" id="tabEntryBtn">+ New Entry</button>
+      <button class="tab" data-tab="records">Records Ledger</button>
+      <button class="tab" data-tab="reports">Formal Reports</button>
+      <button class="tab" data-tab="settings">Branch & Admin</button>
+    </nav>
+
+    <!-- DASHBOARD TAB -->
+    <section id="dashboard" class="tabpage">
+      <div class="grid-2">
+        <div class="card">
+          <div class="section-title">
+            <h3 style="margin:0">Volume by Loan Product</h3>
+            <span class="muted" id="scopeHint">Branch scope</span>
+          </div>
+          <div id="productBars" style="margin-top:10px"></div>
+        </div>
+        <div class="card">
+          <div class="section-title">
+            <h3 style="margin:0">Activity by Record Type</h3>
+            <span class="muted">Count & ETB volume</span>
+          </div>
+          <div id="typeBreakdown" style="margin-top:10px"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">
+          <h3 style="margin:0">Latest Submitted Reports</h3>
+          <button class="secondary" style="padding:6px 11px;font-size:12px" onclick="document.querySelector('[data-tab=records]').click()">View All Records</button>
+        </div>
+        <div id="latest"></div>
+      </div>
+    </section>
+
+    <!-- ENTRY TAB -->
+    <section id="entry" class="tabpage hidden">
+      <div class="card">
+        <h3 style="margin-top:0">Submit Credit Activity / Field Report</h3>
+        <p class="muted">All entries sync directly to DIGAF Micro Credit Provider's cloud database and support offline queuing.</p>
+        <form id="entryForm">
+          <div class="formgrid">
+            <div>
+              <label>Record Type *</label>
+              <select id="recordType">
+                <option>Credit Application</option>
+                <option>Loan Disbursement</option>
+                <option>Collection</option>
+                <option>Escalation</option>
+                <option>Field Visit</option>
+              </select>
+            </div>
+            <div>
+              <label>Loan Product *</label>
+              <select id="product">
+                <option>Muya Collateral</option>
+                <option>Minda and Muya 365</option>
+                <option>Demoz Salary Advance</option>
+                <option>Business Loan</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <div>
+              <label>Client / Case Reference *</label>
+              <input id="client" required placeholder="e.g. DD-2026-014">
+            </div>
+            <div>
+              <label>Amount (ETB) *</label>
+              <input id="amount" type="number" min="0" step=".01" required placeholder="0.00">
+            </div>
+            <div>
+              <label>Client / Business Name</label>
+              <input id="clientName" placeholder="Full name or enterprise name">
+            </div>
+            <div>
+              <label>Follow-Up Date</label>
+              <input id="followDate" type="date">
+            </div>
+            <div>
+              <label>Priority</label>
+              <select id="priority">
+                <option>Normal</option>
+                <option>High</option>
+                <option>Urgent</option>
+              </select>
+            </div>
+            <div>
+              <label>Escalation / Case Status</label>
+              <select id="status">
+                <option>Not applicable</option>
+                <option>Open</option>
+                <option>In progress</option>
+                <option>Resolved</option>
+              </select>
+            </div>
+            <div class="full">
+              <label>Report Notes / Action Required</label>
+              <textarea id="notes" placeholder="Enter repayment details, collateral/visit notes, or escalation summary..."></textarea>
+            </div>
+            <div class="full">
+              <div class="gps-box">
+                <div class="section-title">
+                  <strong>Field GPS Verification</strong>
+                  <span id="gpsBadge" class="pill">Not checked</span>
+                </div>
+                <p class="muted" id="gpsText">Capture location to verify whether the officer is within the configured branch geofence.</p>
+                <button type="button" class="secondary" id="gpsBtn">Capture GPS Location</button>
+              </div>
             </div>
           </div>
-        </div>
-        <button type="submit" id="saveRecordBtn" style="margin-top:10px">Save record to cloud</button>
-      </form>
-    </div>
-  </section>
-
-  <section id="records" class="tabpage hidden">
-    <div class="card">
-      <div class="section-title">
-        <h3>Activity records</h3>
-        <input id="search" style="max-width:300px" placeholder="Search reference, product, staff...">
+          <div class="actions" style="margin-top:12px">
+            <button type="submit" id="saveRecordBtn">Submit Report to Cloud</button>
+            <button type="reset" class="secondary" id="resetEntryBtn">Clear Form</button>
+          </div>
+        </form>
       </div>
-      <div class="tablewrap">
-        <table>
-          <thead><tr><th>Date</th><th>Type / Product</th><th>Reference</th><th>Amount (ETB)</th><th>Officer</th><th>Status</th><th>GPS</th></tr></thead>
-          <tbody id="recordsBody"></tbody>
-        </table>
-      </div>
-      <p class="muted" id="recordHint"></p>
-    </div>
-  </section>
+    </section>
 
-  <section id="reports" class="tabpage hidden">
-    <div class="card">
-      <h3>Performance summary</h3>
-      <div class="formgrid">
-        <div><label>From date</label><input type="date" id="fromDate"></div>
-        <div><label>To date</label><input type="date" id="toDate"></div>
-      </div>
-      <button id="runReport">Generate report</button>
-      <div id="reportOutput" style="margin-top:14px"></div>
-    </div>
-    <div class="card"><h3>Officer activity</h3><div id="officerReport"></div></div>
-  </section>
-
-  <section id="settings" class="tabpage hidden">
-    <div class="card">
-      <h3>Branch geofence configuration</h3>
-      <p class="muted">Shared branch coordinates stored in Firestore. Only Branch Admins can update.</p>
-      <div class="formgrid">
-        <div><label>Center latitude</label><input id="geoLat" type="number" step=".000001" value="9.5931"></div>
-        <div><label>Center longitude</label><input id="geoLng" type="number" step=".000001" value="41.8661"></div>
-        <div><label>Allowed radius (km)</label><input id="geoRadius" type="number" min=".1" step=".1" value="15"></div>
-      </div>
-      <button id="saveGeo">Save branch geofence</button>
-      <p class="muted" id="geoSaved"></p>
-    </div>
-
-    <div class="card hidden" id="adminStaffCard">
-      <h3>Admin: Register new staff member</h3>
-      <p class="muted">Creates a Firebase login and assigns their role & branch in Firestore without signing you out.</p>
-      <form id="newStaffForm">
-        <div class="formgrid">
-          <div><label>Staff Full Name *</label><input id="newStaffName" required placeholder="e.g. Tigist Alemu"></div>
-          <div><label>Staff Email *</label><input id="newStaffEmail" type="email" required placeholder="tigist@digaf.et"></div>
-          <div><label>Temporary Password (min 6 chars) *</label><input id="newStaffPass" type="text" minlength="6" required placeholder="Min 6 characters"></div>
-          <div>
-            <label>Role *</label>
-            <select id="newStaffRole">
-              <option>Loan Officer</option>
-              <option>Senior Loan Officer</option>
-              <option>Branch Manager</option>
-              <option>Credit Manager</option>
-              <option>Auditor (Read only)</option>
-              <option>General Manager</option>
+    <!-- RECORDS LEDGER TAB -->
+    <section id="records" class="tabpage hidden">
+      <div class="card">
+        <div class="section-title">
+          <h3 style="margin:0">Branch Activity Ledger</h3>
+          <div class="actions">
+            <input id="search" style="max-width:240px;margin:0" placeholder="Search ref, client, product, staff...">
+            <select id="filterType" style="max-width:170px;margin:0">
+              <option value="">All Types</option>
+              <option>Credit Application</option>
+              <option>Loan Disbursement</option>
+              <option>Collection</option>
+              <option>Escalation</option>
+              <option>Field Visit</option>
+            </select>
+            <select id="filterStatus" style="max-width:160px;margin:0">
+              <option value="">All Statuses</option>
+              <option>Not applicable</option>
+              <option>Open</option>
+              <option>In progress</option>
+              <option>Resolved</option>
             </select>
           </div>
-          <div><label>Branch ID *</label><input id="newStaffBranch" required value="dire_dawa"></div>
         </div>
-        <button type="submit" id="createStaffBtn">Create Staff Account</button>
-        <p class="muted" id="staffCreateStatus"></p>
-      </form>
-    </div>
-<div class="card">
-      <h3>Data export</h3>
-      <div class="actions">
-        <button class="secondary" id="exportCsv2">Download CSV Report</button>
-        <button class="secondary" id="exportExcel2">Download Excel Report</button>
-        <button class="secondary" id="backupJson2">Download JSON Backup</button>
+        <div class="tablewrap" style="margin-top:12px">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Type / Product</th>
+                <th>Reference & Client</th>
+                <th>Amount (ETB)</th>
+                <th>Officer</th>
+                <th>Status</th>
+                <th>GPS</th>
+                <th>Voucher</th>
+              </tr>
+            </thead>
+            <tbody id="recordsBody"></tbody>
+          </table>
+        </div>
+        <p class="muted" id="recordHint" style="margin-top:10px"></p>
       </div>
-    </div>
+    </section>
+
+    <!-- FORMAL REPORTS TAB -->
+    <section id="reports" class="tabpage hidden">
+      <div class="card">
+        <div class="section-title">
+          <div>
+            <h3 style="margin:0">Formal Branch & Officer Performance Report</h3>
+            <p class="muted" style="margin:3px 0 0">Generate audit-ready summaries by date range, product, or officer and print/save as PDF or Excel.</p>
+          </div>
+          <div class="actions">
+            <button class="gold-btn" id="generateFormalReportBtn">Generate Formal Report</button>
+            <button class="secondary" id="printFormalReportBtn">Print / Save PDF</button>
+            <button class="secondary" id="exportFilteredExcelBtn">Export Filtered Excel</button>
+          </div>
+        </div>
+
+        <div class="preset-bar" style="margin-top:12px">
+          <button type="button" class="preset-btn" data-range="today">Today</button>
+          <button type="button" class="preset-btn" data-range="7d">Last 7 Days</button>
+          <button type="button" class="preset-btn" data-range="30d">Last 30 Days</button>
+          <button type="button" class="preset-btn" data-range="month">This Month</button>
+          <button type="button" class="preset-btn" data-range="all">All Dates</button>
+        </div>
+
+        <div class="formgrid">
+          <div>
+            <label>From Date</label>
+            <input type="date" id="fromDate">
+          </div>
+          <div>
+            <label>To Date</label>
+            <input type="date" id="toDate">
+          </div>
+          <div>
+            <label>Filter by Loan Product</label>
+            <select id="reportProduct">
+              <option value="">All Products</option>
+              <option>Muya Collateral</option>
+              <option>Minda and Muya 365</option>
+              <option>Demoz Salary Advance</option>
+              <option>Business Loan</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div>
+            <label>Filter by Staff / Officer</label>
+            <select id="reportOfficer">
+              <option value="">All Officers</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="formalReportContainer" class="report-box"></div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0">Officer Productivity Breakdown</h3>
+        <div id="officerReport"></div>
+      </div>
+    </section>
+
+    <!-- SETTINGS & ADMIN TAB -->
+    <section id="settings" class="tabpage hidden">
+      <div class="card">
+        <h3 style="margin-top:0">Branch Geofence Configuration</h3>
+        <p class="muted">Shared branch coordinates stored in Firestore. Only authorized branch leadership can update.</p>
+        <div class="formgrid">
+          <div><label>Center Latitude</label><input id="geoLat" type="number" step=".000001" value="9.5931"></div>
+          <div><label>Center Longitude</label><input id="geoLng" type="number" step=".000001" value="41.8661"></div>
+          <div><label>Allowed Radius (km)</label><input id="geoRadius" type="number" min=".1" step=".1" value="15"></div>
+        </div>
+        <button id="saveGeo">Save Branch Geofence</button>
+        <p class="muted" id="geoSaved"></p>
+      </div>
+
+      <div class="card hidden" id="adminStaffCard">
+        <h3 style="margin-top:0">Admin: Register New Staff Member</h3>
+        <p class="muted">Creates a Firebase login and assigns their role & branch in Firestore without signing you out.</p>
+        <form id="newStaffForm">
+          <div class="formgrid">
+            <div><label>Staff Full Name *</label><input id="newStaffName" required placeholder="e.g. Tigist Alemu"></div>
+            <div><label>Staff Email *</label><input id="newStaffEmail" type="email" required placeholder="tigist@digaf.et"></div>
+            <div><label>Temporary Password (min 6 chars) *</label><input id="newStaffPass" type="text" minlength="6" required placeholder="Min 6 characters"></div>
+            <div>
+              <label>Role *</label>
+              <select id="newStaffRole">
+                <option>Loan Officer</option>
+                <option>Senior Loan Officer</option>
+                <option>Branch Manager</option>
+                <option>Credit Manager</option>
+                <option>Auditor (Read only)</option>
+                <option>General Manager</option>
+              </select>
+            </div>
+            <div><label>Branch ID *</label><input id="newStaffBranch" required value="dire_dawa"></div>
+          </div>
+          <button type="submit" id="createStaffBtn">Create Staff Account</button>
+          <p class="muted" id="staffCreateStatus"></p>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0">Data Export & Backup</h3>
+        <p class="muted">Download formatted spreadsheets or backups for branch archives and management review.</p>
+        <div class="actions">
+          <button class="secondary" id="exportCsv2">Download CSV</button>
+          <button class="gold-btn" id="exportExcel2">Download Excel (.xlsx)</button>
+          <button class="secondary" id="backupJson2">Download JSON Backup</button>
+        </div>
+      </div>
+    </section>
   </section>
-</section>
 </main>
+
+<!-- Formal Record Voucher Modal -->
+<div id="voucherModal" class="modal-backdrop hidden" onclick="if(event.target===this)closeVoucher()">
+  <div class="modal-card">
+    <div id="voucherContent"></div>
+    <div class="actions no-print" style="margin-top:18px;justify-content:flex-end">
+      <button type="button" class="secondary" onclick="closeVoucher()">Close</button>
+      <button type="button" class="gold-btn" onclick="printModalVoucher()">Print Voucher</button>
+    </div>
+  </div>
+</div>
+
+<!-- Dedicated Printable Area -->
+<div id="printArea" class="hidden"></div>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -212,7 +513,7 @@ let unsubRecords = null;
 let unsubGeo = null;
 
 const $ = id => document.getElementById(id);
-const money = n => "ETB " + Number(n || 0).toLocaleString("en-US", { maximumFractionDigits: 2 });
+const money = n => "ETB " + Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 function isBranchAdmin() {
@@ -269,13 +570,14 @@ onAuthStateChanged(auth, async (user) => {
     $("login").classList.add("hidden");
     $("app").classList.remove("hidden");
     $("session").classList.remove("hidden");
-    $("who").textContent = ${userProfile.name} • ${userProfile.role};
-    $("branchBanner").textContent = ACCESS BEYOND LIMIT • ${branchId.toUpperCase()} BRANCH;
+    $("who").textContent = `${userProfile.name} • ${userProfile.role}`;
+    $("branchBanner").textContent = `DIGAF MICRO CREDIT PROVIDER • ${branchId.replace(/_/g, " ").toUpperCase()} BRANCH`;
     $("today").textContent = new Date().toLocaleString();
-    $("newStaffBranch").value = branchId; $("tabEntryBtn").classList.toggle("hidden", userProfile.role === "Auditor (Read only)");
-    $("adminStaffCard").classList.toggle("hidden", !["Senior Loan Officer", "General Manager"].includes(userProfile.role));
+    $("newStaffBranch").value = branchId;
+    $("tabEntryBtn").classList.toggle("hidden", userProfile.role === "Auditor (Read only)");
+    $("adminStaffCard").classList.toggle("hidden", !isBranchAdmin());
     $("saveGeo").classList.toggle("hidden", !isBranchAdmin());
-    $("scopeHint").textContent = hasOversight() ? Branch-wide data (${branchId}) : "Your personal records";
+    $("scopeHint").textContent = hasOversight() ? `Branch-wide scope (${branchId})` : "Personal submissions";
 
     startRealtimeListeners();
     showTab("dashboard");
@@ -310,7 +612,7 @@ function startRealtimeListeners() {
 
   unsubRecords = onSnapshot(q, (snapshot) => {
     records = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-    $("storageStatus").textContent = snapshot.metadata.fromCache ? "Offline cache (will sync)" : "Cloud synced";
+    $("storageStatus").textContent = snapshot.metadata.fromCache ? "Offline cache (pending sync)" : "Cloud synced";
     $("storageStatus").className = "pill " + (snapshot.metadata.fromCache ? "warn" : "ok");
     refresh();
   }, (err) => {
@@ -324,71 +626,377 @@ function showTab(name) {
   document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
   document.querySelectorAll(".tabpage").forEach(p => p.classList.toggle("hidden", p.id !== name));
   if (name === "records") renderRecords();
-  if (name === "reports") renderOfficer();
+  if (name === "reports") {
+    populateOfficerFilter();
+    renderOfficer();
+    renderFormalReport();
+  }
 }
 document.querySelectorAll(".tab").forEach(b => b.onclick = () => showTab(b.dataset.tab));
 
-function refresh() {
-  let sum = records.reduce((a, r) => a + Number(r.amount || 0), 0);
-  $("totalValue").textContent = money(sum);
-  $("recordCount").textContent = records.length + " records";
-  $("creditCount").textContent = records.filter(r => r.type !== "Escalation").length;
-  $("openEsc").textContent = records.filter(r => r.status === "Open" || r.status === "In progress").length;
-  $("gpsCount").textContent = records.filter(r => r.gps?.status === "INSIDE").length;
-
-  let products = {};
-  records.forEach(r => products[r.product] = (products[r.product]  0) + Number(r.amount  0));
-  let max = Math.max(1, ...Object.values(products));
-  $("productBars").innerHTML = Object.entries(products)
-    .map(([p, v]) => <div class="chartrow"><span>${esc(p)}</span><div class="bar"><span style="width:${v / max * 100}%"></span></div><b>${money(v)}</b></div>)
-    .join("") || '<p class="muted">No records yet.</p>';
-
-  $("latest").innerHTML = records.slice()
-    .sort((a, b) => (b.created  "").localeCompare(a.created  ""))
-    .slice(0, 5)
-    .map(card)
-    .join("") || '<p class="muted">No activity recorded yet.</p>';
-
-  renderRecords();
-  renderOfficer();
+function statusBadge(st) {
+  const cls = st === "Resolved" ? "ok" : (st === "Open" || st === "In progress") ? "warn" : "";
+  return `<span class="pill ${cls}">${esc(st || "Not applicable")}</span>`;
 }
 
-function card(r) {
-  return <div class="entry"><b>${esc(r.type)} • ${esc(r.client)}</b><div class="muted">${esc(r.product)} · ${money(r.amount)} · ${esc(r.staff)} · ${new Date(r.created).toLocaleString()}</div><span class="pill ${r.status === "Resolved" ? "ok" : r.status === "Open" || r.status === "In progress" ? "warn" : ""}">${esc(r.status)}</span></div>;
+function gpsBadgeHtml(g) {
+  if (!g || !g.status) return `<span class="pill">Not checked</span>`;
+  return `<span class="pill ${g.status === "INSIDE" ? "ok" : "bad"}">${esc(g.status)}</span>`;
+}
+
+function refresh() {
+  const sum = records.reduce((a, r) => a + Number(r.amount || 0), 0);
+  const creditEntries = records.filter(r => r.type !== "Escalation").length;
+  const openEsc = records.filter(r => r.status === "Open" || r.status === "In progress").length;
+  const gpsInside = records.filter(r => r.gps?.status === "INSIDE").length;
+
+  $("totalValue").textContent = money(sum);
+  $("recordCount").textContent = `${records.length} record${records.length === 1 ? "" : "s"}`;
+  $("creditCount").textContent = creditEntries;
+  $("openEsc").textContent = openEsc;
+  $("gpsCount").textContent = gpsInside;
+
+  // Product breakdown
+  const products = {};
+  records.forEach(r => {
+    const k = r.product || "Other";
+    products[k] = (products[k] || 0) + Number(r.amount || 0);
+  });
+  const maxProd = Math.max(1, ...Object.values(products));
+  $("productBars").innerHTML = Object.entries(products)
+    .sort((a, b) => b[1] - a[1])
+    .map(([p, v]) => `<div class="chartrow"><span>${esc(p)}</span><div class="bar"><span style="width:${(v / maxProd) * 100}%"></span></div><b>${money(v)}</b></div>`)
+    .join("") || '<p class="muted">No records available yet.</p>';
+
+  // Record type breakdown
+  const types = {};
+  records.forEach(r => {
+    const k = r.type || "Entry";
+    if (!types[k]) types[k] = { count: 0, amount: 0 };
+    types[k].count += 1;
+    types[k].amount += Number(r.amount || 0);
+  });
+  $("typeBreakdown").innerHTML = Object.entries(types)
+    .sort((a, b) => b[1].amount - a[1].amount)
+    .map(([t, info]) => `<div class="entry" style="margin-top:0;margin-bottom:8px;padding:9px 12px">
+      <div class="entry-top">
+        <span><b>${esc(t)}</b> <span class="muted">(${info.count} ${info.count === 1 ? "entry" : "entries"})</span></span>
+        <b>${money(info.amount)}</b>
+      </div>
+    </div>`)
+    .join("") || '<p class="muted">No activity recorded yet.</p>';
+
+  // Latest activity
+  $("latest").innerHTML = records.slice()
+    .sort((a, b) => (b.created || "").localeCompare(a.created || ""))
+    .slice(0, 6)
+    .map(cardHtml)
+    .join("") || '<p class="muted">No recent activity yet.</p>';
+
+  renderRecords();
+  populateOfficerFilter();
+  renderOfficer();
+  if (!$("reports").classList.contains("hidden")) renderFormalReport();
+}
+
+function cardHtml(r) {
+  return `<div class="entry">
+    <div class="entry-top">
+      <div>
+        <b>${esc(r.type)} • ${esc(r.client)}</b>${r.clientName ? ` <span class="muted">(${esc(r.clientName)})</span>` : ""}
+        <div class="muted">${esc(r.product)} · <b>${money(r.amount)}</b> · ${esc(r.staff)} · ${r.created ? new Date(r.created).toLocaleString() : ""}</div>
+      </div>
+      <div class="actions">
+        ${statusBadge(r.status)}
+        <button type="button" class="secondary" style="padding:5px 9px;font-size:12px" onclick="openVoucherById('${esc(r.id)}')">Voucher</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function getFilteredLedger() {
+  const q = ($("search")?.value || "").trim().toLowerCase();
+  const fType = $("filterType")?.value || "";
+  const fStatus = $("filterStatus")?.value || "";
+
+  return records
+    .filter(r => {
+      if (fType && r.type !== fType) return false;
+      if (fStatus && r.status !== fStatus) return false;
+      if (!q) return true;
+      const hay = [r.client, r.clientName, r.product, r.staff, r.type, r.status, r.notes].join(" ").toLowerCase();
+      return hay.includes(q);
+    })
+    .sort((a, b) => (b.created || "").localeCompare(a.created || ""));
 }
 
 function renderRecords() {
-  let q = ($("search")?.value || "").toLowerCase();
-  let list = records
-    .filter(r => [r.client, r.product, r.staff, r.type, r.status].join(" ").toLowerCase().includes(q))
-    .sort((a, b) => (b.created  "").localeCompare(a.created  ""));
- $("recordsBody").innerHTML = list.map(r => <tr>
-    <td>${new Date(r.created).toLocaleDateString()}</td>
-    <td>${esc(r.type)}<br><span class="muted">${esc(r.product)}</span></td>
-    <td>${esc(r.client)}</td>
-    <td>${money(r.amount)}</td>
-    <td>${esc(r.staff)}</td>
-    <td>${esc(r.status)}</td>
-    <td>${esc(r.gps?.status || "Not checked")}</td>
-  </tr>).join("");
+  const list = getFilteredLedger();
+  $("recordsBody").innerHTML = list.map(r => `<tr>
+    <td>${r.created ? new Date(r.created).toLocaleDateString() : "-"}</td>
+    <td><b>${esc(r.type)}</b><br><span class="muted">${esc(r.product)}</span></td>
+    <td><b>${esc(r.client)}</b>${r.clientName ? `<br><span class="muted">${esc(r.clientName)}</span>` : ""}</td>
+    <td><b>${money(r.amount)}</b></td>
+    <td>${esc(r.staff)}<br><span class="muted">${esc(r.role || "")}</span></td>
+    <td>${statusBadge(r.status)}</td>
+    <td>${gpsBadgeHtml(r.gps)}</td>
+    <td><button type="button" class="secondary" style="padding:5px 9px;font-size:12px" onclick="openVoucherById('${esc(r.id)}')">View</button></td>
+  </tr>`).join("") || `<tr><td colspan="8" class="muted" style="text-align:center;padding:20px">No matching records found.</td></tr>`;
 
-  $("recordHint").textContent = Showing ${list.length} of ${records.length} cloud records (${hasOversight() ? "Branch oversight view" : "Your own entries only"}).;
+  $("recordHint").textContent = `Showing ${list.length} of ${records.length} cloud records (${hasOversight() ? "Branch oversight view" : "Personal submissions only"}).`;
+}
+
+function populateOfficerFilter() {
+  const sel = $("reportOfficer");
+  if (!sel) return;
+  const currentVal = sel.value;
+  const names = [...new Set(records.map(r => r.staff).filter(Boolean))].sort();
+  sel.innerHTML = `<option value="">All Officers</option>` + names.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join("");
+  if (names.includes(currentVal)) sel.value = currentVal;
 }
 
 function renderOfficer() {
-  let m = {};
-  records.forEach(r => m[r.staff] = (m[r.staff] || 0) + 1);
-  $("officerReport").innerHTML = Object.entries(m)
-    .map(([n, c]) => <div class="entry">${esc(n)} <b style="float:right">${c} records</b></div>)
-    .join("") || '<p class="muted">No activity yet.</p>';
+  const stats = {};
+  records.forEach(r => {
+    const name = r.staff || "Unknown Staff";
+    if (!stats[name]) stats[name] = { count: 0, amount: 0, openEsc: 0, gpsInside: 0 };
+    stats[name].count += 1;
+    stats[name].amount += Number(r.amount || 0);
+    if (r.status === "Open" || r.status === "In progress") stats[name].openEsc += 1;
+    if (r.gps?.status === "INSIDE") stats[name].gpsInside += 1;
+  });
+
+  $("officerReport").innerHTML = Object.entries(stats)
+    .sort((a, b) => b[1].amount - a[1].amount)
+    .map(([n, s]) => `<div class="entry">
+      <div class="entry-top">
+        <div>
+          <b>${esc(n)}</b>
+          <div class="muted">${s.count} report${s.count === 1 ? "" : "s"} · Open escalations: ${s.openEsc} · GPS inside: ${s.gpsInside}</div>
+        </div>
+        <b>${money(s.amount)}</b>
+      </div>
+    </div>`)
+    .join("") || '<p class="muted">No staff activity recorded yet.</p>';
 }
+
+function getReportSubset() {
+  const from = $("fromDate")?.value || "";
+  const to = $("toDate")?.value || "";
+  const prod = $("reportProduct")?.value || "";
+  const off = $("reportOfficer")?.value || "";
+
+  return records
+    .filter(r => {
+      const day = (r.created || "").slice(0, 10);
+      if (from && (!day || day < from)) return false;
+      if (to && (!day || day > to)) return false;
+      if (prod && r.product !== prod) return false;
+      if (off && r.staff !== off) return false;
+      return true;
+    })
+    .sort((a, b) => (b.created || "").localeCompare(a.created || ""));
+}
+
+function buildFormalReportHtml(subset) {
+  const from = $("fromDate")?.value || "Beginning";
+  const to = $("toDate")?.value || "Present";
+  const prod = $("reportProduct")?.value || "All Products";
+  const off = $("reportOfficer")?.value || "All Officers";
+  const branchLabel = (userProfile?.branchId || "dire_dawa").replace(/_/g, " ").toUpperCase();
+
+  const totalAmt = subset.reduce((s, r) => s + Number(r.amount || 0), 0);
+  const avgAmt = subset.length ? totalAmt / subset.length : 0;
+  const openEscCount = subset.filter(r => r.status === "Open" || r.status === "In progress").length;
+  const gpsInsideCount = subset.filter(r => r.gps?.status === "INSIDE").length;
+
+  const byProd = {};
+  subset.forEach(r => {
+    const k = r.product || "Other";
+    if (!byProd[k]) byProd[k] = { count: 0, amount: 0 };
+    byProd[k].count += 1;
+    byProd[k].amount += Number(r.amount || 0);
+  });
+
+  const prodRows = Object.entries(byProd).map(([k, v]) => `
+    <tr>
+      <td><b>${esc(k)}</b></td>
+      <td>${v.count}</td>
+      <td><b>${money(v.amount)}</b></td>
+      <td>${totalAmt > 0 ? ((v.amount / totalAmt) * 100).toFixed(1) + "%" : "0.0%"}</td>
+    </tr>
+  `).join("") || `<tr><td colspan="4" class="muted">No records in selected period.</td></tr>`;
+
+  const detailRows = subset.slice(0, 50).map(r => `
+    <tr>
+      <td>${r.created ? new Date(r.created).toLocaleDateString() : "-"}</td>
+      <td>${esc(r.type)}</td>
+      <td>${esc(r.product)}</td>
+      <td><b>${esc(r.client)}</b>${r.clientName ? `<br><span class="muted">${esc(r.clientName)}</span>` : ""}</td>
+      <td><b>${money(r.amount)}</b></td>
+      <td>${esc(r.staff)}</td>
+      <td>${esc(r.status)}</td>
+      <td>${esc(r.gps?.status || "N/A")}</td>
+    </tr>
+  `).join("") || `<tr><td colspan="8" class="muted" style="text-align:center">No records match the selected report criteria.</td></tr>`;
+
+  return `
+    <div class="voucher-head">
+      <div>
+        <div style="font-size:12px;font-weight:700;color:var(--v);letter-spacing:.4px">DIGAF MICRO CREDIT PROVIDER</div>
+        <h3 style="margin:2px 0;font-size:19px">Branch Credit & Escalation Report — ${esc(branchLabel)}</h3>
+        <div class="muted">Period: <b>${esc(from)}</b> to <b>${esc(to)}</b> · Product: <b>${esc(prod)}</b> · Officer: <b>${esc(off)}</b></div>
+      </div>
+      <div style="text-align:right;font-size:12px;color:var(--muted)">
+        <div>Generated: ${esc(new Date().toLocaleString())}</div>
+        <div>Prepared by: <b>${esc(userProfile?.name || "Staff")}</b> (${esc(userProfile?.role || "")})</div>
+      </div>
+    </div>
+
+    <div class="kpi-strip">
+      <div class="kpi-mini"><small>Total Volume</small><strong>${money(totalAmt)}</strong></div>
+      <div class="kpi-mini"><small>Total Entries</small><strong>${subset.length}</strong></div>
+      <div class="kpi-mini"><small>Average Entry</small><strong>${money(avgAmt)}</strong></div>
+      <div class="kpi-mini"><small>Open Escalations / GPS Inside</small><strong>${openEscCount} / ${gpsInsideCount}</strong></div>
+    </div>
+
+    <h4 style="margin:14px 0 6px">Summary by Loan Product</h4>
+    <div class="tablewrap">
+      <table style="min-width:500px">
+        <thead><tr><th>Loan Product</th><th>Entries</th><th>Total Amount (ETB)</th><th>Share of Volume</th></tr></thead>
+        <tbody>${prodRows}</tbody>
+      </table>
+    </div>
+
+    <h4 style="margin:16px 0 6px">Itemized Transaction & Field Log ${subset.length > 50 ? `(Showing latest 50 of ${subset.length})` : ""}</h4>
+    <div class="tablewrap">
+      <table style="min-width:720px">
+        <thead><tr><th>Date</th><th>Type</th><th>Product</th><th>Reference / Client</th><th>Amount</th><th>Officer</th><th>Status</th><th>GPS</th></tr></thead>
+        <tbody>${detailRows}</tbody>
+      </table>
+    </div>
+
+    <div class="sig-grid">
+      <div class="sig-line">Prepared By (Credit / Branch Staff): <b>${esc(userProfile?.name || "")}</b></div>
+      <div class="sig-line">Reviewed & Approved By (Branch Manager / Oversight): _______________________</div>
+    </div>
+  `;
+}
+
+function renderFormalReport() {
+  const subset = getReportSubset();
+  $("formalReportContainer").innerHTML = buildFormalReportHtml(subset);
+}
+
+$("generateFormalReportBtn").onclick = renderFormalReport;
+
+document.querySelectorAll(".preset-btn").forEach(btn => {
+  btn.onclick = () => {
+    const mode = btn.dataset.range;
+    const now = new Date();
+    const toStr = now.toISOString().slice(0, 10);
+    let fromStr = "";
+
+    if (mode === "today") {
+      fromStr = toStr;
+    } else if (mode === "7d") {
+      const d = new Date(now);
+      d.setDate(d.getDate() - 7);
+      fromStr = d.toISOString().slice(0, 10);
+    } else if (mode === "30d") {
+      const d = new Date(now);
+      d.setDate(d.getDate() - 30);
+      fromStr = d.toISOString().slice(0, 10);
+    } else if (mode === "month") {
+      fromStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-01`;
+    } else if (mode === "all") {
+      fromStr = "";
+      $("fromDate").value = "";
+      $("toDate").value = "";
+      renderFormalReport();
+      return;
+    }
+
+    $("fromDate").value = fromStr;
+    $("toDate").value = toStr;
+    renderFormalReport();
+  };
+});
+
+function printHtmlContent(htmlStr) {
+  const area = $("printArea");
+  area.innerHTML = `<div style="padding:20px;font-family:system-ui,-apple-system,sans-serif;color:#1e1338">${htmlStr}</div>`;
+  area.classList.remove("hidden");
+  window.print();
+  setTimeout(() => {
+    area.classList.add("hidden");
+    area.innerHTML = "";
+  }, 400);
+}
+
+$("printFormalReportBtn").onclick = () => {
+  const subset = getReportSubset();
+  printHtmlContent(buildFormalReportHtml(subset));
+};
+
+$("printSummaryBtn").onclick = () => {
+  printHtmlContent(buildFormalReportHtml(records));
+};
+
+window.openVoucherById = function(id) {
+  const r = records.find(item => item.id === id);
+  if (!r) return;
+  const gpsInfo = r.gps
+    ? `${esc(r.gps.status)} (${Number(r.gps.distance || 0).toFixed(2)} km from branch · Lat ${Number(r.gps.lat).toFixed(5)}, Lng ${Number(r.gps.lng).toFixed(5)})`
+    : "Not captured";
+
+  $("voucherContent").innerHTML = `
+    <div class="voucher-head">
+      <div>
+        <div style="font-size:12px;font-weight:700;color:var(--v)">DIGAF MICRO CREDIT PROVIDER</div>
+        <h3 style="margin:2px 0;font-size:19px">Official Activity & Escalation Voucher</h3>
+        <div class="muted">Reference ID: <b>${esc(r.client)}</b> · System ID: ${esc(r.id)}</div>
+      </div>
+      <div>${statusBadge(r.status)}</div>
+    </div>
+    <div class="voucher-grid">
+      <div class="voucher-row"><b>Record Type:</b> ${esc(r.type)}</div>
+      <div class="voucher-row"><b>Loan Product:</b> ${esc(r.product)}</div>
+      <div class="voucher-row"><b>Client / Business:</b> ${esc(r.clientName || "—")}</div>
+      <div class="voucher-row"><b>Amount:</b> <b>${money(r.amount)}</b></div>
+      <div class="voucher-row"><b>Submitted By:</b> ${esc(r.staff)} (${esc(r.role || "")})</div>
+      <div class="voucher-row"><b>Branch:</b> ${esc((r.branchId || "").replace(/_/g, " ").toUpperCase())}</div>
+      <div class="voucher-row"><b>Priority:</b> ${esc(r.priority || "Normal")}</div>
+      <div class="voucher-row"><b>Follow-Up Date:</b> ${esc(r.followDate || "—")}</div>
+      <div class="voucher-row"><b>Timestamp:</b> ${r.created ? esc(new Date(r.created).toLocaleString()) : "—"}</div>
+      <div class="voucher-row"><b>GPS Check:</b> ${gpsInfo}</div>
+    </div>
+    <div style="margin-top:14px">
+      <b style="font-size:13px">Notes / Action Summary:</b>
+      <div class="entry" style="margin-top:6px;background:#faf8ff">${esc(r.notes || "No additional notes recorded.")}</div>
+    </div>
+    <div class="sig-grid">
+      <div class="sig-line">Officer Signature: <b>${esc(r.staff)}</b></div>
+      <div class="sig-line">Supervisor / Branch Approval: _______________________</div>
+    </div>
+  `;
+  $("voucherModal").classList.remove("hidden");
+};
+
+window.closeVoucher = function() {
+  $("voucherModal").classList.add("hidden");
+};
+
+window.printModalVoucher = function() {
+  printHtmlContent($("voucherContent").innerHTML);
+};
 
 $("entryForm").onsubmit = async (e) => {
   e.preventDefault();
   if (userProfile.role === "Auditor (Read only)") return alert("Auditor access is read-only.");
 
   $("saveRecordBtn").disabled = true;
-  $("saveRecordBtn").textContent = "Saving...";
+  $("saveRecordBtn").textContent = "Submitting...";
 
   const payload = {
     officerId: currentUser.uid,
@@ -414,19 +1022,22 @@ $("entryForm").onsubmit = async (e) => {
     gps = null;
     $("gpsBadge").textContent = "Not checked";
     $("gpsBadge").className = "pill";
-    $("gpsText").textContent = "Browser location permission is required for GPS verification.";
+    $("gpsText").textContent = "Capture location to verify whether the officer is within the configured branch geofence.";
     showTab("dashboard");
   } catch (err) {
     alert("Error saving record: " + err.message);
   } finally {
     $("saveRecordBtn").disabled = false;
-    $("saveRecordBtn").textContent = "Save record to cloud";
+    $("saveRecordBtn").textContent = "Submit Report to Cloud";
   }
 };
 
 function distance(a, b, c, d) {
-  let rad = x => x * Math.PI / 180, R = 6371, dl = rad(c - a), dn = rad(d - b);
-  let x = Math.sin(dl / 2)  2 + Math.cos(rad(a)) * Math.cos(rad(c)) * Math.sin(dn / 2)  2;
+  const rad = x => x * Math.PI / 180;
+  const R = 6371;
+  const dl = rad(c - a);
+  const dn = rad(d - b);
+  const x = Math.sin(dl / 2) ** 2 + Math.cos(rad(a)) * Math.cos(rad(c)) * Math.sin(dn / 2) ** 2;
   return 2 * R * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x));
 }
 
@@ -434,11 +1045,19 @@ $("gpsBtn").onclick = () => {
   if (!navigator.geolocation) return alert("GPS is not available in this browser.");
   $("gpsText").textContent = "Requesting location permission…";
   navigator.geolocation.getCurrentPosition(p => {
-    let c = p.coords, km = distance(c.latitude, c.longitude, geo.lat, geo.lng);
-    gps = { status: km <= geo.radius ? "INSIDE" : "OUTSIDE", lat: c.latitude, lng: c.longitude, accuracy: c.accuracy, distance: km, at: new Date().toISOString() };
-    $("gpsBadge").textContent = gps.status + " · " + km.toFixed(2) + " km";
+    const c = p.coords;
+    const km = distance(c.latitude, c.longitude, geo.lat, geo.lng);
+    gps = {
+      status: km <= geo.radius ? "INSIDE" : "OUTSIDE",
+      lat: c.latitude,
+      lng: c.longitude,
+      accuracy: c.accuracy,
+      distance: km,
+      at: new Date().toISOString()
+    };
+    $("gpsBadge").textContent = `${gps.status} · ${km.toFixed(2)} km`;
     $("gpsBadge").className = "pill " + (gps.status === "INSIDE" ? "ok" : "bad");
-    $("gpsText").textContent = "Accuracy ±" + Math.round(c.accuracy) + " m. Browser GPS is not tamper-proof.";
+    $("gpsText").textContent = `Accuracy ±${Math.round(c.accuracy)} m · Geofence radius: ${geo.radius} km.`;
   }, e => {
     $("gpsText").textContent = "GPS error: " + e.message;
   }, { enableHighAccuracy: true, timeout: 12000 });
@@ -450,7 +1069,7 @@ $("saveGeo").onclick = async () => {
     lng: Number($("geoLng").value),
     radius: Number($("geoRadius").value)
   };
-  if (!Number.isFinite(newGeo.lat)  !Number.isFinite(newGeo.lng)  newGeo.lat < -90  newGeo.lat > 90  newGeo.lng < -180  newGeo.lng > 180  newGeo.radius <= 0) {
+  if (!Number.isFinite(newGeo.lat) || !Number.isFinite(newGeo.lng) || newGeo.lat < -90 || newGeo.lat > 90 || newGeo.lng < -180 || newGeo.lng > 180 || newGeo.radius <= 0) {
     return alert("Enter valid geofence values.");
   }
   try {
@@ -465,7 +1084,8 @@ $("newStaffForm").onsubmit = async (e) => {
   e.preventDefault();
   $("staffCreateStatus").textContent = "Creating staff account...";
   $("createStaffBtn").disabled = true;
- const sName = $("newStaffName").value.trim();
+
+  const sName = $("newStaffName").value.trim();
   const sEmail = $("newStaffEmail").value.trim();
   const sPass = $("newStaffPass").value;
   const sRole = $("newStaffRole").value;
@@ -483,7 +1103,7 @@ $("newStaffForm").onsubmit = async (e) => {
       branchId: sBranch
     });
 
-    $("staffCreateStatus").textContent = Success! Created ${sName} (${sRole}) in branch ${sBranch}.;
+    $("staffCreateStatus").textContent = `Success! Created ${sName} (${sRole}) in branch ${sBranch}.`;
     e.target.reset();
     $("newStaffBranch").value = userProfile.branchId;
   } catch (err) {
@@ -494,69 +1114,100 @@ $("newStaffForm").onsubmit = async (e) => {
 };
 
 $("search").oninput = renderRecords;
+$("filterType").onchange = renderRecords;
+$("filterStatus").onchange = renderRecords;
 
-function exportCsvFn() {
-  let rows = [["Date", "Type", "Product", "Reference", "Amount ETB", "Staff", "Role", "Branch", "Status", "Priority", "GPS", "Notes"],
-    ...records.map(r => [r.created, r.type, r.product, r.client, r.amount, r.staff, r.role, r.branchId, r.status, r.priority, r.gps?.status || "", r.notes])];
-  download("digaf_records.csv", rows.map(row => row.map(v => '"' + String(v ?? "").replace(/"/g, '""') + '"').join(",")).join("\n"), "text/csv");
-}
-function exportExcelFn() {
+function exportRowsToExcel(sourceList, suffix = "records") {
   if (!window.XLSX) return alert("Excel library failed to load. Check your connection and reload.");
-  if (!records.length) return alert("No records available to export.");
+  if (!sourceList.length) return alert("No records available to export.");
 
-  const sorted = records.slice().sort((a, b) => (b.created  "").localeCompare(a.created  ""));
+  const sorted = sourceList.slice().sort((a, b) => (b.created || "").localeCompare(a.created || ""));
+  const totalAmount = sorted.reduce((s, r) => s + Number(r.amount || 0), 0);
+
   const rows = sorted.map(r => ({
-    "Date": r.created ? new Date(r.created).toLocaleString() : "",
-    "Type": r.type || "",
-    "Product": r.product || "",
+    "Date / Time": r.created ? new Date(r.created).toLocaleString() : "",
+    "Record Type": r.type || "",
+    "Loan Product": r.product || "",
     "Reference": r.client || "",
     "Client / Business": r.clientName || "",
     "Amount (ETB)": Number(r.amount || 0),
-    "Staff": r.staff || "",
+    "Staff Name": r.staff || "",
     "Role": r.role || "",
     "Branch": r.branchId || "",
     "Status": r.status || "",
     "Priority": r.priority || "",
-    "Follow-up Date": r.followDate || "",
+    "Follow-Up Date": r.followDate || "",
     "GPS Status": r.gps?.status || "Not checked",
     "GPS Distance (km)": typeof r.gps?.distance === "number" ? Number(r.gps.distance.toFixed(2)) : "",
     "Notes": r.notes || ""
   }));
 
-  const ws = XLSX.utils.json_to_sheet(rows);
-  ws["!cols"] = Object.keys(rows[0]).map(key => {
+  // Summary rows at top or separate summary sheet
+  const wb = XLSX.utils.book_new();
+  const wsData = XLSX.utils.json_to_sheet(rows);
+  wsData["!cols"] = Object.keys(rows[0]).map(key => {
     const maxLen = Math.max(key.length, ...rows.map(row => String(row[key] ?? "").length));
     return { wch: Math.min(Math.max(maxLen + 3, 12), 45) };
   });
+  XLSX.utils.book_append_sheet(wb, wsData, "Transactions");
 
-  const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws, "Branch_Records");
+  // Product summary sheet
+  const prodMap = {};
+  sorted.forEach(r => {
+    const k = r.product || "Other";
+    if (!prodMap[k]) prodMap[k] = { "Loan Product": k, "Entries": 0, "Total Amount (ETB)": 0 };
+    prodMap[k]["Entries"] += 1;
+    prodMap[k]["Total Amount (ETB)"] += Number(r.amount || 0);
+  });
+  const prodArr = Object.values(prodMap);
+  prodArr.push({ "Loan Product": "TOTAL", "Entries": sorted.length, "Total Amount (ETB)": totalAmount });
+  const wsProd = XLSX.utils.json_to_sheet(prodArr);
+  wsProd["!cols"] = [{ wch: 26 }, { wch: 12 }, { wch: 22 }];
+  XLSX.utils.book_append_sheet(wb, wsProd, "Product_Summary");
 
   const today = new Date().toISOString().slice(0, 10);
   const branchTag = (userProfile?.branchId || "branch").replace(/[^a-z0-9_-]/gi, "_");
-  XLSX.writeFile(wb, digaf_${branchTag}_records_${today}.xlsx);
+  XLSX.writeFile(wb, `digaf_${branchTag}_${suffix}_${today}.xlsx`);
 }
+
+function exportCsvFn() {
+  const rows = [["Date", "Type", "Product", "Reference", "Client Name", "Amount ETB", "Staff", "Role", "Branch", "Status", "Priority", "GPS", "Notes"],
+    ...records.map(r => [r.created, r.type, r.product, r.client, r.clientName, r.amount, r.staff, r.role, r.branchId, r.status, r.priority, r.gps?.status || "", r.notes])];
+  download("digaf_records.csv", rows.map(row => row.map(v => '"' + String(v ?? "").replace(/"/g, '""') + '"').join(",")).join("\n"), "text/csv");
+}
+
 function backupJsonFn() {
   download("digaf_backup.json", JSON.stringify({ exportedAt: new Date().toISOString(), branch: userProfile?.branchId, records, geofence: geo }, null, 2), "application/json");
 }
 
+function download(name, data, type) {
+  const a = document.createElement("a");
+  const u = URL.createObjectURL(new Blob([data], { type }));
+  a.href = u;
+  a.download = name;
+  a.click();
+  URL.revokeObjectURL(u);
+}
+
 $("exportCsv").onclick = exportCsvFn;
 $("exportCsv2").onclick = exportCsvFn;
-$("exportExcel").onclick = exportExcelFn;
-$("exportExcel2").onclick = exportExcelFn;
+$("exportExcel").onclick = () => exportRowsToExcel(records, "records");
+$("exportExcel2").onclick = () => exportRowsToExcel(records, "records");
+$("exportFilteredExcelBtn").onclick = () => exportRowsToExcel(getReportSubset(), "filtered_report");
 $("backupJson").onclick = backupJsonFn;
 $("backupJson2").onclick = backupJsonFn;
 
-function download(name, data, type) {
-  let a = document.createElement("a"), u = URL.createObjectURL(new Blob([data], { type }));
-  a.href = u; a.download = name; a.click(); URL.revokeObjectURL(u);
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(err => console.error("SW registration failed:", err));
+  });
 }
-
-$("runReport").onclick = () => {
-  let from = $("fromDate").value, to = $("toDate").value;
-  let list = records.filter(r => (!from  (r.created  "").slice(0, 10) >= from) && (!to  (r.created  "").slice(0, 10) <= to));
-  $("reportOutput").innerHTML = <h3>${list.length} records · ${money(list.reduce((s, r) => s + Number(r.amount || 0), 0))}</h3><p>Open escalations: ${list.filter(r => r.status === "Open" || r.status === "In progress").length}</p><p>GPS inside: ${list.filter(r => r.gps?.status === "INSIDE").length}</p>;
-};
 </script>
 </body>
 </html>
+"""
+
+with open("index.html", "w", encoding="utf-8") as f:
+    f.write(html_code.strip() + "\n")
+
+print("Wrote index.html successfully. Bytes:", len(html_code))
