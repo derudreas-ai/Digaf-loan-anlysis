@@ -1,4 +1,4 @@
-[12/12/2026 1:30 AM] Dere: <!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -23,7 +23,7 @@
     <span id="who"></span> <button class="secondary" id="logout">Sign out</button>
   </div>
 </header>
-[12/12/2026 1:30 AM] Dere: <main class="wrap">
+  <main class="wrap">
 <section id="login" class="card login">
   <h2>Secure Workspace Access</h2>
   <p class="muted">Sign in with your authorized DIGAF staff email and password.</p>
@@ -87,7 +87,7 @@
           <div><label>Follow-up date</label><input id="followDate" type="date"></div>
           <div><label>Priority</label><select id="priority"><option>Normal</option><option>High</option><option>Urgent</option></select></div>
           <div><label>Escalation status</label><select id="status"><option>Not applicable</option><option>Open</option><option>In progress</option><option>Resolved</option></select></div>
-[12/12/2026 1:30 AM] Dere: <div class="full"><label>Notes / action required</label><textarea id="notes" placeholder="Brief activity notes or escalation reason"></textarea></div>
+<div class="full"><label>Notes / action required</label><textarea id="notes" placeholder="Brief activity notes or escalation reason"></textarea></div>
           <div class="full">
             <div class="gps-box">
               <strong>Field GPS check-in</strong> <span id="gpsBadge" class="pill">Not checked</span>
@@ -168,7 +168,7 @@
         <p class="muted" id="staffCreateStatus"></p>
       </form>
     </div>
-[12/12/2026 1:30 AM] Dere: <div class="card">
+<div class="card">
       <h3>Data export</h3>
       <div class="actions">
         <button class="secondary" id="exportCsv2">Download CSV Report</button>
@@ -272,8 +272,7 @@ onAuthStateChanged(auth, async (user) => {
     $("who").textContent = ${userProfile.name} • ${userProfile.role};
     $("branchBanner").textContent = ACCESS BEYOND LIMIT • ${branchId.toUpperCase()} BRANCH;
     $("today").textContent = new Date().toLocaleString();
-    $("newStaffBranch").value = branchId;
-[12/12/2026 1:30 AM] Dere: $("tabEntryBtn").classList.toggle("hidden", userProfile.role === "Auditor (Read only)");
+    $("newStaffBranch").value = branchId; $("tabEntryBtn").classList.toggle("hidden", userProfile.role === "Auditor (Read only)");
     $("adminStaffCard").classList.toggle("hidden", !["Senior Loan Officer", "General Manager"].includes(userProfile.role));
     $("saveGeo").classList.toggle("hidden", !isBranchAdmin());
     $("scopeHint").textContent = hasOversight() ? Branch-wide data (${branchId}) : "Your personal records";
@@ -363,7 +362,7 @@ function renderRecords() {
   let list = records
     .filter(r => [r.client, r.product, r.staff, r.type, r.status].join(" ").toLowerCase().includes(q))
     .sort((a, b) => (b.created  "").localeCompare(a.created  ""));
-[12/12/2026 1:30 AM] Dere: $("recordsBody").innerHTML = list.map(r => <tr>
+ $("recordsBody").innerHTML = list.map(r => <tr>
     <td>${new Date(r.created).toLocaleDateString()}</td>
     <td>${esc(r.type)}<br><span class="muted">${esc(r.product)}</span></td>
     <td>${esc(r.client)}</td>
@@ -466,7 +465,7 @@ $("newStaffForm").onsubmit = async (e) => {
   e.preventDefault();
   $("staffCreateStatus").textContent = "Creating staff account...";
   $("createStaffBtn").disabled = true;
-[12/12/2026 1:30 AM] Dere: const sName = $("newStaffName").value.trim();
+ const sName = $("newStaffName").value.trim();
   const sEmail = $("newStaffEmail").value.trim();
   const sPass = $("newStaffPass").value;
   const sRole = $("newStaffRole").value;
