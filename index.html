@@ -117,6 +117,12 @@ tr:hover td{background:#fcfbff}
 .officer-target-box{border:1px solid var(--line);border-radius:12px;padding:14px;background:#fcfbff}
 .target-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:var(--muted);margin:6px 0 8px}
 .target-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;font-size:12px}
+
+.fab-calc{position:fixed;right:20px;bottom:20px;z-index:950;border:2px solid var(--gold);background:linear-gradient(135deg,var(--v-dark),var(--v2));color:#fff;padding:12px 16px;border-radius:999px;font-weight:750;font-size:13px;box-shadow:0 10px 26px rgba(46,15,92,.32);display:flex;align-items:center;gap:8px;cursor:pointer}
+.fab-calc:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.quick-calc-panel{position:fixed;right:20px;bottom:76px;width:min(430px,calc(100vw - 24px));max-height:80vh;overflow:auto;background:#fff;border:2px solid var(--v);border-radius:16px;padding:16px;box-shadow:0 18px 44px rgba(24,9,52,.28);z-index:960}
+@media print{.fab-calc,.quick-calc-panel{display:none!important}}
+
 </style>
 </head>
 <body>
@@ -255,6 +261,7 @@ tr:hover td{background:#fcfbff}
               <select id="product">
                 <option>Muya Collateral</option>
                 <option>Minda and Muya 365</option>
+                <option>Minda Corporate</option>
                 <option>Demoz Salary Advance</option>
                 <option>Business Loan</option>
                 <option>Other</option>
@@ -384,61 +391,69 @@ tr:hover td{background:#fcfbff}
       <div class="card">
         <div class="section-title">
           <div>
-            <h3 style="margin:0">DIGAF Policy Loan & Eligibility Calculator</h3>
-            <p class="muted" style="margin:3px 0 0">Calculate Minda 30, Demoz Salary Advance, or Muya / Business loans under DIGAF policy rules and send results straight to a new entry.</p>
+            <h3 style="margin:0">DIGAF Loan & Charges Calculator (Excel Policy Sheet)</h3>
+            <p class="muted" style="margin:3px 0 0">Matches your Muya and Minda 365 & Muya Collateral repayment, charges, Cash on Hand, and Salary Guarantee formulas.</p>
           </div>
-          <span class="pill info">Policy Calculator</span>
+          <span class="pill info">Excel Sheet Parity</span>
         </div>
 
         <div class="formgrid" style="margin-top:12px">
           <div>
-            <label>Policy Product Rule</label>
+            <label>Loan Product</label>
             <select id="calcProduct">
-              <option value="minda_30">Minda 30 (Up to 1/3 Salary · Max 10,000 ETB · Tiered Fee · 0% Int.)</option>
-              <option value="demoz">Demoz Salary Advance (Up to 5x Salary · Max 150,000 ETB · 5% Fee · 1% Ins · 15.5% p.a.)</option>
-              <option value="muya_business">Muya / Business Loan (Custom Rate, Upfront Fee & Term)</option>
+              <option value="muya_minda_365">Muya and minda 365 (24% p.a. · 9% Svc · 15% VAT on Svc · 5% Life Ins · 5 ETB Stamp · 1% Disaster)</option>
+              <option value="muya_collateral">Muya collateral (32% p.a. · 10% Svc · 15% VAT on Svc · 1% Stamp · 1% Disaster)</option>
+              <option value="minda_corporate">Minda Corporate (22% p.a. · 8% Svc · 15% VAT on Svc · 5% Life Ins · 5 ETB Stamp · 1% Disaster)</option>
             </select>
           </div>
           <div>
-            <label>Monthly Gross Salary (ETB) <span class="muted" style="font-weight:400">(for Salary Loans)</span></label>
-            <input id="calcSalary" type="number" min="0" step="50" value="18000" placeholder="e.g. 18000">
-          </div>
-          <div>
-            <label>Requested Loan Amount (ETB)</label>
-            <input id="calcAmount" type="number" min="0" step="50" value="6000" placeholder="e.g. 6000">
+            <label>Loan Amount (ETB)</label>
+            <input id="calcAmount" type="number" min="0" step="100" value="100000">
           </div>
           <div>
             <label>Repayment Term (Months)</label>
-            <input id="calcTerm" type="number" min="1" max="36" step="1" value="6">
+            <input id="calcTerm" type="number" min="1" max="120" step="1" value="12">
           </div>
-          <div id="customPolicyFields" class="full hidden">
-            <div class="formgrid">
-              <div>
-                <label>Annual Interest Rate (% p.a.)</label>
-                <input id="calcAnnualRate" type="number" min="0" max="100" step="0.1" value="15.5">
-              </div>
-              <div>
-                <label>Upfront Service Charge (%)</label>
-                <input id="calcServicePct" type="number" min="0" max="50" step="0.1" value="5">
-              </div>
-              <div>
-                <label>Upfront Insurance (%)</label>
-                <input id="calcInsurancePct" type="number" min="0" max="20" step="0.1" value="1">
-              </div>
-              <div>
-                <label>Interest Calculation Method</label>
-                <select id="calcMethod">
-                  <option value="reducing">Reducing Balance (Monthly Amortization)</option>
-                  <option value="flat">Flat Monthly Interest</option>
-                </select>
-              </div>
+          <div>
+            <label>Annual Interest Rate (% p.a.)</label>
+            <input id="calcAnnualRate" type="number" min="0" max="100" step="0.1" value="24">
+          </div>
+          <div>
+            <label>Service Charge (%)</label>
+            <input id="calcServicePct" type="number" min="0" max="50" step="0.1" value="9">
+          </div>
+          <div>
+            <label>VAT on Service Charge (%)</label>
+            <input id="calcVatPct" type="number" min="0" max="50" step="0.1" value="15">
+          </div>
+          <div>
+            <label>Life Insurance (%)</label>
+            <input id="calcLifeInsPct" type="number" min="0" max="50" step="0.1" value="5">
+          </div>
+          <div>
+            <label>Stamp Duty Mode / Value</label>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+              <select id="calcStampMode" style="margin-bottom:0">
+                <option value="fixed">Fixed (ETB)</option>
+                <option value="pct">% of Loan</option>
+              </select>
+              <input id="calcStampVal" type="number" min="0" step="0.01" value="5" style="margin-bottom:0">
             </div>
+          </div>
+          <div>
+            <label>Disaster Recovery (%)</label>
+            <input id="calcDisasterPct" type="number" min="0" max="50" step="0.1" value="1">
+          </div>
+          <div>
+            <label>Salary Guarantee Multiplier (x Monthly Repayment)</label>
+            <input id="calcSalaryMult" type="number" min="0" max="20" step="0.1" value="3">
           </div>
         </div>
 
         <div class="actions" style="margin-top:8px">
           <button type="button" id="runCalcBtn">Calculate Loan</button>
-          <button type="button" class="gold-btn" id="applyCalcToEntryBtn">Use Amount & Summary in New Entry</button>
+          <button type="button" class="secondary" id="resetCalcDefaultsBtn">Reset Product Defaults</button>
+          <button type="button" class="gold-btn" id="applyCalcToEntryBtn">Use Cash on Hand / Loan in New Entry</button>
         </div>
 
         <div id="calcResultBox" class="report-box" style="margin-top:14px"></div>
@@ -508,6 +523,7 @@ tr:hover td{background:#fcfbff}
         <h3 style="margin-top:0">Officer Productivity Breakdown</h3>
         <div id="officerReport"></div>
       </div>
+    </section>
 
       <div class="card" id="officerTargetCard">
         <div class="section-title">
@@ -538,7 +554,6 @@ tr:hover td{background:#fcfbff}
 
         <div id="officerTargetSummaryGrid" class="target-card-grid"></div>
       </div>
-    </section>
 
     <!-- SETTINGS & ADMIN TAB -->
     <section id="settings" class="tabpage hidden">
@@ -1243,6 +1258,7 @@ $("search").oninput = renderRecords;
 $("filterType").onchange = renderRecords;
 $("filterStatus").onchange = renderRecords;
 
+
 function buildTargetAchievementRows(periodKey) {
   const period = periodKey || getCurrentTargetPeriod();
   const periodRecs = getAchievementRecordsForPeriod(period);
@@ -1321,6 +1337,7 @@ function exportRowsToExcel(sourceList, suffix = "records") {
     "Notes": r.notes || ""
   }));
 
+  // Summary rows at top or separate summary sheet
   const wb = XLSX.utils.book_new();
   const wsData = XLSX.utils.json_to_sheet(rows);
   wsData["!cols"] = Object.keys(rows[0]).map(key => {
@@ -1329,6 +1346,7 @@ function exportRowsToExcel(sourceList, suffix = "records") {
   });
   XLSX.utils.book_append_sheet(wb, wsData, "Transactions");
 
+  // Product summary sheet
   const prodMap = {};
   sorted.forEach(r => {
     const k = r.product || "Other";
@@ -1393,8 +1411,7 @@ if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("./sw.js").catch(err => console.error("SW registration failed:", err));
   });
 }
-
-let officerTargets = {};
+let officerTargets = {}; // { [periodKey]: { [officerName]: number } }
 let unsubTargets = null;
 
 function getCurrentTargetPeriod() {
@@ -1494,6 +1511,7 @@ function syncTargetEditorInputs() {
 }
 
 function getAchievementRecordsForPeriod(periodKey) {
+  // Matches records whose YYYY-MM equals periodKey (or all records if none in that month yet)
   return records.filter(r => {
     if (r.type === "Escalation") return false;
     const ym = (r.created || "").slice(0, 7);
@@ -1698,7 +1716,6 @@ if (origRefresh) {
     renderOfficerTargets();
   };
 }
-
 function applyQuickTemplate(mode) {
   if (!$("recordType")) return;
   if (mode === "new_app") {
@@ -1906,217 +1923,354 @@ buildFormalReportHtml = function(subset) {
 };
 
 $("reportAudienceMode")?.addEventListener("change", renderFormalReport);
-
 let lastLoanCalcSummary = null;
 
-function toggleCustomPolicyFields() {
-  const prod = $("calcProduct")?.value || "minda_30";
-  $("customPolicyFields")?.classList.toggle("hidden", prod !== "muya_business");
+const EXCEL_PRODUCTS = {
+  muya_minda_365: {
+    label: "Muya and minda 365",
+    entryProduct: "Minda and Muya 365",
+    annualRatePct: 24,
+    termMonths: 12,
+    servicePct: 9,
+    vatPct: 15,
+    lifeInsPct: 5,
+    stampMode: "fixed",
+    stampVal: 5,
+    disasterPct: 1,
+    salaryMult: 3
+  },
+  muya_collateral: {
+    label: "Muya collateral",
+    entryProduct: "Muya Collateral",
+    annualRatePct: 32,
+    termMonths: 12,
+    servicePct: 10,
+    vatPct: 15,
+    lifeInsPct: 0,
+    stampMode: "pct",
+    stampVal: 1,
+    disasterPct: 1,
+    salaryMult: 3
+  },
+  minda_corporate: {
+    label: "Minda Corporate",
+    entryProduct: "Minda Corporate",
+    annualRatePct: 22,
+    termMonths: 12,
+    servicePct: 8,
+    vatPct: 15,
+    lifeInsPct: 5,
+    stampMode: "fixed",
+    stampVal: 5,
+    disasterPct: 1,
+    salaryMult: 3
+  }
+};
+
+function fmtNum(n) {
+  return Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
-function getMinda30TierFee(amount) {
-  if (amount <= 2000) return 50;
-  if (amount <= 5000) return 100;
-  return 150;
-}
+function computeExcelLoan(opts) {
+  const prodKey = Object.prototype.hasOwnProperty.call(EXCEL_PRODUCTS, opts.productKey) ? opts.productKey : "muya_minda_365";
+  const cfg = EXCEL_PRODUCTS[prodKey];
+  const loanAmount = Math.max(0, Number(opts.loanAmount || 0));
+  const termMonths = Math.max(1, Math.round(Number(opts.termMonths || cfg.termMonths || 12)));
+  const annualRatePct = Math.max(0, Number(opts.annualRatePct ?? cfg.annualRatePct));
+  const servicePct = Math.max(0, Number(opts.servicePct ?? cfg.servicePct));
+  const vatPct = Math.max(0, Number(opts.vatPct ?? cfg.vatPct));
+  const lifeInsPct = Math.max(0, Number(opts.lifeInsPct ?? cfg.lifeInsPct));
+  const stampMode = opts.stampMode || cfg.stampMode;
+  const stampVal = Math.max(0, Number(opts.stampVal ?? cfg.stampVal));
+  const disasterPct = Math.max(0, Number(opts.disasterPct ?? cfg.disasterPct));
+  const salaryMult = Math.max(0, Number(opts.salaryMult ?? cfg.salaryMult));
 
-function calculateLoanPolicy() {
-  const prod = $("calcProduct")?.value || "minda_30";
-  const salary = Math.max(0, Number($("calcSalary")?.value || 0));
-  const requested = Math.max(0, Number($("calcAmount")?.value || 0));
-  const termMonths = Math.max(1, Math.min(60, Math.round(Number($("calcTerm")?.value || 1))));
-
-  let maxAllowed = requested;
-  let eligibilityNote = "Standard loan amount check applied.";
-  let serviceFee = 0;
-  let insuranceFee = 0;
-  let totalInterest = 0;
-  let monthlyInstallment = 0;
-  let productLabel = "Muya / Business Loan";
-  let mappedEntryProduct = "Business Loan";
-  let mappedEntryType = "Credit Application";
-
-  if (prod === "minda_30") {
-    productLabel = "Minda 30 (Salary Micro-Loan)";
-    mappedEntryProduct = "Minda and Muya 365";
-    const salaryCap = salary > 0 ? salary / 3 : 10000;
-    maxAllowed = Math.min(10000, salaryCap);
-    eligibilityNote = salary > 0
-      ? `Max allowed = min(10,000 ETB, 1/3 monthly salary of ${money(salary)} = ${money(salaryCap)}) → ${money(maxAllowed)}.`
-      : "Enter monthly salary to check the 1/3 salary cap (max 10,000 ETB).";
-
-    const principal = Math.min(requested, maxAllowed);
-    serviceFee = principal > 0 ? getMinda30TierFee(principal) : 0;
-    insuranceFee = 0;
-    totalInterest = 0;
-    const totalPayable = principal + serviceFee;
-    monthlyInstallment = totalPayable / termMonths;
-    const netDisbursed = Math.max(0, principal - serviceFee);
-
-    lastLoanCalcSummary = {
-      productLabel,
-      mappedEntryProduct,
-      mappedEntryType,
-      requested,
-      principal,
-      maxAllowed,
-      serviceFee,
-      insuranceFee,
-      totalInterest,
-      totalPayable,
-      monthlyInstallment,
-      netDisbursed,
-      termMonths,
-      eligibilityNote
-    };
-  } else if (prod === "demoz") {
-    productLabel = "Demoz Salary Advance";
-    mappedEntryProduct = "Demoz Salary Advance";
-    const salaryCap = salary > 0 ? salary * 5 : 150000;
-    maxAllowed = Math.min(150000, salaryCap);
-    eligibilityNote = salary > 0
-      ? `Max allowed = min(150,000 ETB, 5x monthly salary of ${money(salary)} = ${money(salaryCap)}) → ${money(maxAllowed)}.`
-      : "Enter monthly salary to check the 5x salary cap (max 150,000 ETB).";
-
-    const principal = Math.min(requested, maxAllowed);
-    serviceFee = principal * 0.05;
-    insuranceFee = principal * 0.01;
-    const annualRate = 0.155;
-    const monthlyRate = annualRate / 12;
-
-    if (principal > 0 && monthlyRate > 0) {
+  const monthlyRate = (annualRatePct / 100) / 12;
+  let monthlyRepayment = 0;
+  if (loanAmount > 0) {
+    if (monthlyRate > 0) {
       const factor = Math.pow(1 + monthlyRate, termMonths);
-      monthlyInstallment = (principal * monthlyRate * factor) / (factor - 1);
-      const totalRepayment = monthlyInstallment * termMonths;
-      totalInterest = Math.max(0, totalRepayment - principal);
-    }
-    const netDisbursed = Math.max(0, principal - serviceFee - insuranceFee);
-    const totalPayable = principal + totalInterest;
-
-    lastLoanCalcSummary = {
-      productLabel,
-      mappedEntryProduct,
-      mappedEntryType,
-      requested,
-      principal,
-      maxAllowed,
-      serviceFee,
-      insuranceFee,
-      totalInterest,
-      totalPayable,
-      monthlyInstallment,
-      netDisbursed,
-      termMonths,
-      eligibilityNote
-    };
-  } else {
-    productLabel = "Muya / Business Loan (Custom Policy)";
-    mappedEntryProduct = $("product")?.value === "Muya Collateral" ? "Muya Collateral" : "Business Loan";
-    const annualPct = Math.max(0, Number($("calcAnnualRate")?.value || 0));
-    const servicePct = Math.max(0, Number($("calcServicePct")?.value || 0));
-    const insPct = Math.max(0, Number($("calcInsurancePct")?.value || 0));
-    const method = $("calcMethod")?.value || "reducing";
-
-    maxAllowed = requested;
-    const principal = requested;
-    serviceFee = principal * (servicePct / 100);
-    insuranceFee = principal * (insPct / 100);
-
-    if (method === "flat") {
-      totalInterest = principal * (annualPct / 100) * (termMonths / 12);
-      monthlyInstallment = (principal + totalInterest) / termMonths;
+      monthlyRepayment = loanAmount * (monthlyRate * factor) / (factor - 1);
     } else {
-      const r = (annualPct / 100) / 12;
-      if (r > 0 && principal > 0) {
-        const factor = Math.pow(1 + r, termMonths);
-        monthlyInstallment = (principal * r * factor) / (factor - 1);
-        totalInterest = Math.max(0, monthlyInstallment * termMonths - principal);
-      } else {
-        totalInterest = 0;
-        monthlyInstallment = principal / termMonths;
-      }
+      monthlyRepayment = loanAmount / termMonths;
     }
-    const netDisbursed = Math.max(0, principal - serviceFee - insuranceFee);
-    const totalPayable = principal + totalInterest;
-    eligibilityNote = `Custom policy (${annualPct}% p.a., ${servicePct}% service, ${insPct}% insurance, ${method === "flat" ? "Flat" : "Reducing balance"}).`;
-
-    lastLoanCalcSummary = {
-      productLabel,
-      mappedEntryProduct,
-      mappedEntryType,
-      requested,
-      principal,
-      maxAllowed,
-      serviceFee,
-      insuranceFee,
-      totalInterest,
-      totalPayable,
-      monthlyInstallment,
-      netDisbursed,
-      termMonths,
-      eligibilityNote
-    };
   }
 
-  const exceedsCap = requested > maxAllowed;
+  const totalRepayments = monthlyRepayment * termMonths;
+  const annualInterest = Math.max(0, totalRepayments - loanAmount);
+
+  const serviceCharge = loanAmount * (servicePct / 100);
+  const vatAmount = serviceCharge * (vatPct / 100);
+  const lifeInsurance = loanAmount * (lifeInsPct / 100);
+  const stampDuty = stampMode === "pct" ? loanAmount * (stampVal / 100) : stampVal;
+  const disasterRecovery = loanAmount * (disasterPct / 100);
+
+  const totalCharges = serviceCharge + vatAmount + lifeInsurance + stampDuty + disasterRecovery;
+  const cashOnHand = loanAmount - totalCharges;
+  const salaryGuarantee = monthlyRepayment * salaryMult;
+
+  return {
+    prodKey,
+    productLabel: cfg.label,
+    entryProduct: cfg.entryProduct,
+    loanAmount,
+    termMonths,
+    annualRatePct,
+    monthlyRepayment,
+    annualInterest,
+    servicePct,
+    serviceCharge,
+    vatPct,
+    vatAmount,
+    lifeInsPct,
+    lifeInsurance,
+    stampMode,
+    stampVal,
+    stampDuty,
+    disasterPct,
+    disasterRecovery,
+    totalCharges,
+    totalRepayments,
+    cashOnHand,
+    salaryGuarantee
+  };
+}
+
+function applyProductPresetToFullForm(prodKey) {
+  const cfg = EXCEL_PRODUCTS[prodKey] || EXCEL_PRODUCTS.muya_minda_365;
+  if ($("calcAnnualRate")) $("calcAnnualRate").value = cfg.annualRatePct;
+  if ($("calcServicePct")) $("calcServicePct").value = cfg.servicePct;
+  if ($("calcVatPct")) $("calcVatPct").value = cfg.vatPct;
+  if ($("calcLifeInsPct")) $("calcLifeInsPct").value = cfg.lifeInsPct;
+  if ($("calcStampMode")) $("calcStampMode").value = cfg.stampMode;
+  if ($("calcStampVal")) $("calcStampVal").value = cfg.stampVal;
+  if ($("calcDisasterPct")) $("calcDisasterPct").value = cfg.disasterPct;
+  if ($("calcSalaryMult")) $("calcSalaryMult").value = cfg.salaryMult;
+}
+
+function renderFullLoanCalc() {
+  const prodKey = $("calcProduct")?.value || "muya_minda_365";
+  const s = computeExcelLoan({
+    productKey: prodKey,
+    loanAmount: $("calcAmount")?.value,
+    termMonths: $("calcTerm")?.value,
+    annualRatePct: $("calcAnnualRate")?.value,
+    servicePct: $("calcServicePct")?.value,
+    vatPct: $("calcVatPct")?.value,
+    lifeInsPct: $("calcLifeInsPct")?.value,
+    stampMode: $("calcStampMode")?.value,
+    stampVal: $("calcStampVal")?.value,
+    disasterPct: $("calcDisasterPct")?.value,
+    salaryMult: $("calcSalaryMult")?.value
+  });
+  lastLoanCalcSummary = s;
+
   const box = $("calcResultBox");
   if (!box) return;
 
   box.innerHTML = `
     <div class="section-title">
       <div>
-        <div style="font-size:12px;font-weight:700;color:var(--v)">LOAN CALCULATION SUMMARY</div>
-        <h4 style="margin:2px 0">${esc(lastLoanCalcSummary.productLabel)}</h4>
+        <div style="font-size:12px;font-weight:700;color:var(--v)">${esc(s.productLabel.toUpperCase())}</div>
+        <h4 style="margin:2px 0">Loan Amount: ETB ${fmtNum(s.loanAmount)} (${s.termMonths} Months @ ${s.annualRatePct}% p.a.)</h4>
       </div>
-      <span class="pill ${exceedsCap ? "warn" : "ok"}">${exceedsCap ? "Exceeds Cap (Capped at " + money(lastLoanCalcSummary.principal) + ")" : "Eligible Amount"}</span>
+      <span class="pill ok">Cash on Hand: ETB ${fmtNum(s.cashOnHand)}</span>
     </div>
-    <p class="muted" style="margin:6px 0 10px">${esc(lastLoanCalcSummary.eligibilityNote)}</p>
+
     <div class="kpi-strip">
-      <div class="kpi-mini"><small>Eligible Principal</small><strong>${money(lastLoanCalcSummary.principal)}</strong></div>
-      <div class="kpi-mini"><small>Est. Monthly Payment</small><strong>${money(lastLoanCalcSummary.monthlyInstallment)}</strong></div>
-      <div class="kpi-mini"><small>Upfront Fees (Svc + Ins)</small><strong>${money(lastLoanCalcSummary.serviceFee + lastLoanCalcSummary.insuranceFee)}</strong></div>
-      <div class="kpi-mini"><small>Net Disbursed / Total Int.</small><strong>${money(lastLoanCalcSummary.netDisbursed)} / ${money(lastLoanCalcSummary.totalInterest)}</strong></div>
+      <div class="kpi-mini"><small>Monthly Repayment (${s.termMonths}m)</small><strong>ETB ${fmtNum(s.monthlyRepayment)}</strong></div>
+      <div class="kpi-mini"><small>Total Interest (${s.annualRatePct}%)</small><strong>ETB ${fmtNum(s.annualInterest)}</strong></div>
+      <div class="kpi-mini"><small>Total Charges</small><strong>ETB ${fmtNum(s.totalCharges)}</strong></div>
+      <div class="kpi-mini"><small>Cash on Hand</small><strong>ETB ${fmtNum(s.cashOnHand)}</strong></div>
     </div>
-    <div class="muted">
-      Term: <b>${lastLoanCalcSummary.termMonths} month(s)</b> · Service Charge: <b>${money(lastLoanCalcSummary.serviceFee)}</b> · Insurance: <b>${money(lastLoanCalcSummary.insuranceFee)}</b> · Total Interest: <b>${money(lastLoanCalcSummary.totalInterest)}</b> · Total Principal + Interest: <b>${money(lastLoanCalcSummary.totalPayable)}</b>
+
+    <div class="tablewrap" style="margin-top:8px">
+      <table style="min-width:460px">
+        <thead>
+          <tr><th>Charge / Schedule Item</th><th>Rate / Rule</th><th>Amount (ETB)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Service Charge</td><td>${s.servicePct}%</td><td><b>${fmtNum(s.serviceCharge)}</b></td></tr>
+          <tr><td>VAT</td><td>${s.vatPct}% of Service Charge</td><td><b>${fmtNum(s.vatAmount)}</b></td></tr>
+          <tr><td>Life Insurance</td><td>${s.lifeInsPct}%</td><td>${s.lifeInsurance > 0 ? "<b>" + fmtNum(s.lifeInsurance) + "</b>" : "—"}</td></tr>
+          <tr><td>Stamp duty</td><td>${s.stampMode === "pct" ? s.stampVal + "% of Loan" : "Fixed"}</td><td><b>${fmtNum(s.stampDuty)}</b></td></tr>
+          <tr><td>Disaster recovery</td><td>${s.disasterPct}%</td><td><b>${fmtNum(s.disasterRecovery)}</b></td></tr>
+          <tr style="background:#fffbe6"><td><b>Total charges</b></td><td></td><td><b>${fmtNum(s.totalCharges)}</b></td></tr>
+          <tr><td><b>Total Repayments</b></td><td>${s.termMonths} months</td><td><b>${fmtNum(s.totalRepayments)}</b></td></tr>
+          <tr style="background:#f3fff7"><td><b>Cash on Hand</b></td><td>Loan − Total charges</td><td><b>${fmtNum(s.cashOnHand)}</b></td></tr>
+          <tr><td><b>Salary guarantee</b></td><td>${$("calcSalaryMult")?.value || 3}× Monthly Repayment</td><td><b>${fmtNum(s.salaryGuarantee)}</b></td></tr>
+        </tbody>
+      </table>
     </div>
   `;
 }
 
 $("calcProduct")?.addEventListener("change", () => {
-  toggleCustomPolicyFields();
-  calculateLoanPolicy();
+  applyProductPresetToFullForm($("calcProduct").value);
+  renderFullLoanCalc();
 });
-["calcSalary", "calcAmount", "calcTerm", "calcAnnualRate", "calcServicePct", "calcInsurancePct", "calcMethod"].forEach(id => {
-  $(id)?.addEventListener("input", calculateLoanPolicy);
-  $(id)?.addEventListener("change", calculateLoanPolicy);
+$("resetCalcDefaultsBtn")?.addEventListener("click", () => {
+  applyProductPresetToFullForm($("calcProduct")?.value || "muya_minda_365");
+  renderFullLoanCalc();
 });
-$("runCalcBtn")?.addEventListener("click", calculateLoanPolicy);
+["calcAmount", "calcTerm", "calcAnnualRate", "calcServicePct", "calcVatPct", "calcLifeInsPct", "calcStampMode", "calcStampVal", "calcDisasterPct", "calcSalaryMult"].forEach(id => {
+  $(id)?.addEventListener("input", renderFullLoanCalc);
+  $(id)?.addEventListener("change", renderFullLoanCalc);
+});
+$("runCalcBtn")?.addEventListener("click", renderFullLoanCalc);
 
 $("applyCalcToEntryBtn")?.addEventListener("click", () => {
-  if (!lastLoanCalcSummary) calculateLoanPolicy();
-  if (!lastLoanCalcSummary) return;
-
-  if ($("recordType")) $("recordType").value = lastLoanCalcSummary.mappedEntryType;
+  if (!lastLoanCalcSummary) renderFullLoanCalc();
+  const s = lastLoanCalcSummary;
+  if (!s) return;
+  if ($("recordType")) $("recordType").value = "Loan Disbursement";
   if ($("product")) {
     const opts = [...$("product").options].map(o => o.value);
-    if (opts.includes(lastLoanCalcSummary.mappedEntryProduct)) {
-      $("product").value = lastLoanCalcSummary.mappedEntryProduct;
-    }
+    if (opts.includes(s.entryProduct)) $("product").value = s.entryProduct;
   }
-  if ($("amount")) $("amount").value = Number(lastLoanCalcSummary.principal || 0).toFixed(2);
+  if ($("amount")) $("amount").value = Number(s.loanAmount || 0).toFixed(2);
   if ($("notes")) {
-    const line = `[Calc: ${lastLoanCalcSummary.productLabel} | Term ${lastLoanCalcSummary.termMonths}m | Est. Monthly ${money(lastLoanCalcSummary.monthlyInstallment)} | Upfront Fees ${money(lastLoanCalcSummary.serviceFee + lastLoanCalcSummary.insuranceFee)} | Net ${money(lastLoanCalcSummary.netDisbursed)}]`;
+    const line = `[${s.productLabel} | Loan ${fmtNum(s.loanAmount)} | Monthly (${s.termMonths}m) ${fmtNum(s.monthlyRepayment)} | Total Charges ${fmtNum(s.totalCharges)} | Cash on Hand ${fmtNum(s.cashOnHand)} | Salary Guarantee ${fmtNum(s.salaryGuarantee)}]`;
     const cur = $("notes").value.trim();
-    $("notes").value = cur ? `${cur}\n${line}` : line;
+    $("notes").value = cur ? `${cur}
+${line}` : line;
   }
-
-  document.querySelector('[data-tab="entry"]')?.click();
+  showTab("entry");
   $("client")?.focus();
 });
 
-toggleCustomPolicyFields();
-calculateLoanPolicy();
+let lastQuickCalcSummary = null;
+
+function syncFloatingCalcVisibility() {
+  const isLoggedIn = Boolean(currentUser && !$("app")?.classList.contains("hidden"));
+  $("floatingCalcBtn")?.classList.toggle("hidden", !isLoggedIn);
+  if (!isLoggedIn) {
+    $("floatingCalcModal")?.classList.add("hidden");
+  }
+}
+
+$("loginForm")?.addEventListener("submit", () => setTimeout(syncFloatingCalcVisibility, 600));
+$("logout")?.addEventListener("click", () => setTimeout(syncFloatingCalcVisibility, 100));
+
+const _prevShowTab = typeof showTab === "function" ? showTab : null;
+if (_prevShowTab) {
+  showTab = function(name) {
+    _prevShowTab(name);
+    syncFloatingCalcVisibility();
+  };
+}
+
+function calculateQuickDigafLoan() {
+  const prodKey = $("qCalcProduct")?.value || "muya_minda_365";
+  const s = computeExcelLoan({
+    productKey: prodKey,
+    loanAmount: $("qCalcAmount")?.value,
+    termMonths: $("qCalcTerm")?.value
+  });
+  lastQuickCalcSummary = s;
+
+  if ($("qCalcOutput")) {
+    $("qCalcOutput").innerHTML = `
+      <div class="muted" style="margin-bottom:6px"><b>${esc(s.productLabel)}</b> · Rate ${s.annualRatePct}% p.a. · Int. ${fmtNum(s.annualInterest)}</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:13px">
+        <div><span class="muted">Monthly (${s.termMonths}m)</span><br><b>ETB ${fmtNum(s.monthlyRepayment)}</b></div>
+        <div><span class="muted">Total Charges</span><br><b>ETB ${fmtNum(s.totalCharges)}</b></div>
+        <div><span class="muted">Cash on Hand</span><br><b>ETB ${fmtNum(s.cashOnHand)}</b></div>
+        <div><span class="muted">Salary Guarantee</span><br><b>ETB ${fmtNum(s.salaryGuarantee)}</b></div>
+      </div>
+    `;
+  }
+}
+
+$("floatingCalcBtn")?.addEventListener("click", () => {
+  $("floatingCalcModal")?.classList.toggle("hidden");
+  calculateQuickDigafLoan();
+});
+$("closeFloatingCalcBtn")?.addEventListener("click", () => {
+  $("floatingCalcModal")?.classList.add("hidden");
+});
+$("qOpenFullTabBtn")?.addEventListener("click", () => {
+  $("floatingCalcModal")?.classList.add("hidden");
+  if ($("calcProduct") && $("qCalcProduct")) {
+    $("calcProduct").value = $("qCalcProduct").value;
+    applyProductPresetToFullForm($("calcProduct").value);
+    if ($("calcAmount") && $("qCalcAmount")) $("calcAmount").value = $("qCalcAmount").value;
+    if ($("calcTerm") && $("qCalcTerm")) $("calcTerm").value = $("qCalcTerm").value;
+    renderFullLoanCalc();
+  }
+  showTab("calculator");
+});
+["qCalcProduct", "qCalcAmount", "qCalcTerm"].forEach(id => {
+  $(id)?.addEventListener("input", calculateQuickDigafLoan);
+  $(id)?.addEventListener("change", calculateQuickDigafLoan);
+});
+$("qApplyToEntryBtn")?.addEventListener("click", () => {
+  if (!lastQuickCalcSummary) calculateQuickDigafLoan();
+  const s = lastQuickCalcSummary;
+  if (!s) return;
+  if ($("recordType")) $("recordType").value = "Loan Disbursement";
+  if ($("product")) {
+    const opts = [...$("product").options].map(o => o.value);
+    if (opts.includes(s.entryProduct)) $("product").value = s.entryProduct;
+  }
+  if ($("amount")) $("amount").value = Number(s.loanAmount || 0).toFixed(2);
+  if ($("notes")) {
+    const line = `[${s.productLabel} | Loan ${fmtNum(s.loanAmount)} | Monthly (${s.termMonths}m) ${fmtNum(s.monthlyRepayment)} | Total Charges ${fmtNum(s.totalCharges)} | Cash on Hand ${fmtNum(s.cashOnHand)} | Salary Guarantee ${fmtNum(s.salaryGuarantee)}]`;
+    const cur = $("notes").value.trim();
+    $("notes").value = cur ? `${cur}
+${line}` : line;
+  }
+  $("floatingCalcModal")?.classList.add("hidden");
+  showTab("entry");
+  $("client")?.focus();
+});
+
+applyProductPresetToFullForm("muya_minda_365");
+renderFullLoanCalc();
+calculateQuickDigafLoan();
+
 </script>
+
+<!-- Single Floating DIGAF Loan Calculator Button & Pop-up -->
+<button type="button" id="floatingCalcBtn" class="fab-calc hidden" aria-label="Open DIGAF Loan Calculator">
+  <span>DIGAF Loan Calc</span>
+</button>
+
+<div id="floatingCalcModal" class="quick-calc-panel hidden" role="dialog" aria-label="Quick DIGAF Loan Calculator">
+  <div class="section-title" style="margin-bottom:8px">
+    <div>
+      <div style="font-size:11px;font-weight:750;color:var(--v);letter-spacing:.3px">EXCEL LOAN CALCULATOR</div>
+      <h4 style="margin:2px 0;font-size:16px">DIGAF Loan & Charges Calc</h4>
+    </div>
+    <button type="button" class="secondary" id="closeFloatingCalcBtn" style="padding:5px 10px;font-size:12px">Close</button>
+  </div>
+  <p class="muted" style="margin:0 0 10px">Calculate Muya & Minda 365 or Muya Collateral while working and send directly to New Entry.</p>
+
+  <label style="margin-top:2px">Loan Product</label>
+  <select id="qCalcProduct">
+    <option value="muya_minda_365">Muya and minda 365 (24% p.a. · 9% Svc · 15% VAT · 5% Life Ins · 5 ETB Stamp · 1% Disaster)</option>
+    <option value="muya_collateral">Muya collateral (32% p.a. · 10% Svc · 15% VAT · 1% Stamp · 1% Disaster)</option>
+    <option value="minda_corporate">Minda Corporate (22% p.a. · 8% Svc · 15% VAT · 5% Life Ins · 5 ETB Stamp · 1% Disaster)</option>
+  </select>
+
+  <div class="formgrid">
+    <div>
+      <label>Loan Amount (ETB)</label>
+      <input id="qCalcAmount" type="number" min="0" step="100" value="100000">
+    </div>
+    <div>
+      <label>Term (Months)</label>
+      <input id="qCalcTerm" type="number" min="1" max="120" step="1" value="12">
+    </div>
+  </div>
+
+  <div id="qCalcOutput" class="report-box" style="margin-top:8px;padding:12px"></div>
+
+  <div class="actions" style="margin-top:10px">
+    <button type="button" class="gold-btn" id="qApplyToEntryBtn" style="flex:1">Send to New Entry</button>
+    <button type="button" class="secondary" id="qOpenFullTabBtn">Full Tab</button>
+  </div>
+</div>
+
 </body>
 </html>
