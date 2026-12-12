@@ -503,6 +503,7 @@ tr:hover td{background:#fcfbff}
               <option value="">All Products</option>
               <option>Muya Collateral</option>
               <option>Minda and Muya 365</option>
+              <option>Minda Corporate</option>
               <option>Demoz Salary Advance</option>
               <option>Business Loan</option>
               <option>Other</option>
@@ -1165,7 +1166,8 @@ $("entryForm").onsubmit = async (e) => {
     $("gpsBadge").className = "pill";
     $("gpsText").textContent = "Capture location to verify whether the officer is within the configured branch geofence.";
     showTab("dashboard");
-  } catch (err) {alert("Error saving record: " + err.message);
+  } catch (err) {
+    alert("Error saving record: " + err.message);
   } finally {
     $("saveRecordBtn").disabled = false;
     $("saveRecordBtn").textContent = "Submit Report to Cloud";
@@ -2131,8 +2133,7 @@ $("applyCalcToEntryBtn")?.addEventListener("click", () => {
   if ($("notes")) {
     const line = `[${s.productLabel} | Loan ${fmtNum(s.loanAmount)} | Monthly (${s.termMonths}m) ${fmtNum(s.monthlyRepayment)} | Total Charges ${fmtNum(s.totalCharges)} | Cash on Hand ${fmtNum(s.cashOnHand)} | Salary Guarantee ${fmtNum(s.salaryGuarantee)}]`;
     const cur = $("notes").value.trim();
-    $("notes").value = cur ? `${cur}
-${line}` : line;
+    $("notes").value = cur ? `${cur}\n${line}` : line;
   }
   showTab("entry");
   $("client")?.focus();
@@ -2141,11 +2142,7 @@ ${line}` : line;
 let lastQuickCalcSummary = null;
 
 function syncFloatingCalcVisibility() {
-  const isLoggedIn = Boolean(currentUser && !$("app")?.classList.contains("hidden"));
-  $("floatingCalcBtn")?.classList.toggle("hidden", !isLoggedIn);
-  if (!isLoggedIn) {
-    $("floatingCalcModal")?.classList.add("hidden");
-  }
+  $("floatingCalcBtn")?.classList.remove("hidden");
 }
 
 $("loginForm")?.addEventListener("submit", () => setTimeout(syncFloatingCalcVisibility, 600));
@@ -2246,8 +2243,7 @@ $("qApplyToEntryBtn")?.addEventListener("click", () => {
   if ($("notes")) {
     const line = `[${s.productLabel} | Loan ${fmtNum(s.loanAmount)} | Monthly (${s.termMonths}m) ${fmtNum(s.monthlyRepayment)} | Total Charges ${fmtNum(s.totalCharges)} | Cash on Hand ${fmtNum(s.cashOnHand)} | Salary Guarantee ${fmtNum(s.salaryGuarantee)}]`;
     const cur = $("notes").value.trim();
-    $("notes").value = cur ? `${cur}
-${line}` : line;
+    $("notes").value = cur ? `${cur}\n${line}` : line;
   }
   $("floatingCalcModal")?.classList.add("hidden");
   showTab("entry");
@@ -2262,7 +2258,7 @@ calculateQuickDigafLoan();
 </script>
 
 <!-- Single Floating DIGAF Loan Calculator Button & Pop-up -->
-<button type="button" id="floatingCalcBtn" class="fab-calc hidden" aria-label="Open DIGAF Loan Calculator">
+<button type="button" id="floatingCalcBtn" class="fab-calc" aria-label="Open DIGAF Loan Calculator">
   <span>DIGAF Loan Calc</span>
 </button>
 
