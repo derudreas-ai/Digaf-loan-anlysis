@@ -408,7 +408,7 @@ tr:hover td{background:#fcfbff}
           </div>
           <div>
             <label>Loan Amount (ETB)</label>
-            <input id="calcAmount" type="number" min="0" step="100" value="100000">
+            <input id="calcAmount" type="number" min="0" step="100" value="0" placeholder="Enter loan amount (ETB)">
           </div>
           <div>
             <label>Repayment Term (Months)</label>
@@ -1165,8 +1165,7 @@ $("entryForm").onsubmit = async (e) => {
     $("gpsBadge").className = "pill";
     $("gpsText").textContent = "Capture location to verify whether the officer is within the configured branch geofence.";
     showTab("dashboard");
-  } catch (err) {
-    alert("Error saving record: " + err.message);
+  } catch (err) {alert("Error saving record: " + err.message);
   } finally {
     $("saveRecordBtn").disabled = false;
     $("saveRecordBtn").textContent = "Submit Report to Cloud";
@@ -2160,12 +2159,31 @@ if (_prevShowTab) {
   };
 }
 
+function applyProductPresetToQuickForm(prodKey) {
+  const cfg = EXCEL_PRODUCTS[prodKey] || EXCEL_PRODUCTS.muya_minda_365;
+  if ($("qCalcTerm")) $("qCalcTerm").value = cfg.termMonths;
+  if ($("qCalcRate")) $("qCalcRate").value = cfg.annualRatePct;
+  if ($("qCalcServicePct")) $("qCalcServicePct").value = cfg.servicePct;
+  if ($("qCalcVatPct")) $("qCalcVatPct").value = cfg.vatPct;
+  if ($("qCalcLifeInsPct")) $("qCalcLifeInsPct").value = cfg.lifeInsPct;
+  if ($("qCalcStampMode")) $("qCalcStampMode").value = cfg.stampMode;
+  if ($("qCalcStampVal")) $("qCalcStampVal").value = cfg.stampVal;
+  if ($("qCalcDisasterPct")) $("qCalcDisasterPct").value = cfg.disasterPct;
+}
+
 function calculateQuickDigafLoan() {
   const prodKey = $("qCalcProduct")?.value || "muya_minda_365";
   const s = computeExcelLoan({
     productKey: prodKey,
     loanAmount: $("qCalcAmount")?.value,
-    termMonths: $("qCalcTerm")?.value
+    termMonths: $("qCalcTerm")?.value,
+    annualRatePct: $("qCalcRate")?.value,
+    servicePct: $("qCalcServicePct")?.value,
+    vatPct: $("qCalcVatPct")?.value,
+    lifeInsPct: $("qCalcLifeInsPct")?.value,
+    stampMode: $("qCalcStampMode")?.value,
+    stampVal: $("qCalcStampVal")?.value,
+    disasterPct: $("qCalcDisasterPct")?.value
   });
   lastQuickCalcSummary = s;
 
@@ -2189,6 +2207,10 @@ $("floatingCalcBtn")?.addEventListener("click", () => {
 $("closeFloatingCalcBtn")?.addEventListener("click", () => {
   $("floatingCalcModal")?.classList.add("hidden");
 });
+$("qCalcProduct")?.addEventListener("change", () => {
+  applyProductPresetToQuickForm($("qCalcProduct").value);
+  calculateQuickDigafLoan();
+});
 $("qOpenFullTabBtn")?.addEventListener("click", () => {
   $("floatingCalcModal")?.classList.add("hidden");
   if ($("calcProduct") && $("qCalcProduct")) {
@@ -2196,11 +2218,18 @@ $("qOpenFullTabBtn")?.addEventListener("click", () => {
     applyProductPresetToFullForm($("calcProduct").value);
     if ($("calcAmount") && $("qCalcAmount")) $("calcAmount").value = $("qCalcAmount").value;
     if ($("calcTerm") && $("qCalcTerm")) $("calcTerm").value = $("qCalcTerm").value;
+    if ($("calcAnnualRate") && $("qCalcRate")) $("calcAnnualRate").value = $("qCalcRate").value;
+    if ($("calcServicePct") && $("qCalcServicePct")) $("calcServicePct").value = $("qCalcServicePct").value;
+    if ($("calcVatPct") && $("qCalcVatPct")) $("qCalcVatPct").value = $("qCalcVatPct").value;
+    if ($("calcLifeInsPct") && $("qCalcLifeInsPct")) $("qCalcLifeInsPct").value = $("qCalcLifeInsPct").value;
+    if ($("calcStampMode") && $("qCalcStampMode")) $("calcStampMode").value = $("qCalcStampMode").value;
+    if ($("calcStampVal") && $("qCalcStampVal")) $("qCalcStampVal").value = $("qCalcStampVal").value;
+    if ($("calcDisasterPct") && $("qCalcDisasterPct")) $("qCalcDisasterPct").value = $("qCalcDisasterPct").value;
     renderFullLoanCalc();
   }
   showTab("calculator");
 });
-["qCalcProduct", "qCalcAmount", "qCalcTerm"].forEach(id => {
+["qCalcAmount", "qCalcTerm", "qCalcRate", "qCalcServicePct", "qCalcVatPct", "qCalcLifeInsPct", "qCalcStampMode", "qCalcStampVal", "qCalcDisasterPct"].forEach(id => {
   $(id)?.addEventListener("input", calculateQuickDigafLoan);
   $(id)?.addEventListener("change", calculateQuickDigafLoan);
 });
@@ -2226,6 +2255,7 @@ ${line}` : line;
 });
 
 applyProductPresetToFullForm("muya_minda_365");
+applyProductPresetToQuickForm("muya_minda_365");
 renderFullLoanCalc();
 calculateQuickDigafLoan();
 
@@ -2256,11 +2286,41 @@ calculateQuickDigafLoan();
   <div class="formgrid">
     <div>
       <label>Loan Amount (ETB)</label>
-      <input id="qCalcAmount" type="number" min="0" step="100" value="100000">
+      <input id="qCalcAmount" type="number" min="0" step="100" value="0" placeholder="0.00">
     </div>
     <div>
       <label>Term (Months)</label>
       <input id="qCalcTerm" type="number" min="1" max="120" step="1" value="12">
+    </div>
+    <div>
+      <label>Rate (% p.a.)</label>
+      <input id="qCalcRate" type="number" min="0" max="100" step="0.1" value="24">
+    </div>
+    <div>
+      <label>Service Charge (%)</label>
+      <input id="qCalcServicePct" type="number" min="0" max="50" step="0.1" value="9">
+    </div>
+    <div>
+      <label>VAT on Svc (%)</label>
+      <input id="qCalcVatPct" type="number" min="0" max="50" step="0.1" value="15">
+    </div>
+    <div>
+      <label>Life Ins (%)</label>
+      <input id="qCalcLifeInsPct" type="number" min="0" max="50" step="0.1" value="5">
+    </div>
+    <div>
+      <label>Stamp Duty</label>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+        <select id="qCalcStampMode" style="margin-bottom:0">
+          <option value="fixed">Fixed</option>
+          <option value="pct">% Loan</option>
+        </select>
+        <input id="qCalcStampVal" type="number" min="0" step="0.01" value="5" style="margin-bottom:0">
+      </div>
+    </div>
+    <div>
+      <label>Disaster Rec. (%)</label>
+      <input id="qCalcDisasterPct" type="number" min="0" max="50" step="0.1" value="1">
     </div>
   </div>
 
