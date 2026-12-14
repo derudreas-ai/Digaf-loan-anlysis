@@ -479,6 +479,32 @@
         </form>
       </div>
 
+      <div class="card" id="adminStaffListCard">
+        <div class="section-title">
+          <div>
+            <h3 style="margin:0">Admin: Branch Staff Directory & Access Control</h3>
+            <p class="muted" style="margin:3px 0 0">View registered staff accounts and remove staff access profiles from Firestore when needed.</p>
+          </div>
+          <button type="button" class="secondary" id="refreshStaffListBtn">Refresh Staff List</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Staff Name</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Branch</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="staffDirectoryBody">
+              <tr><td colspan="5" class="muted" style="text-align:center;padding:16px">Sign in as an admin to manage staff.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
       <div class="card">
         <h3 style="margin-top:0">Data Export & Backup</h3>
         <p class="muted">Download formatted spreadsheets or backups for branch archives and management review.</p>
@@ -548,7 +574,7 @@
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc, addDoc, deleteDoc, collection, query, where, onSnapshot, enableIndexedDbPersistence } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, doc, getDoc, getDocs, setDoc, addDoc, deleteDoc, collection, query, where, onSnapshot, enableIndexedDbPersistence } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyDGqOkTYVCl4PDvn0nhuXaZmT9b-Pauqhc",
@@ -584,7 +610,8 @@ const money = n => "ETB " + Number(n || 0).toLocaleString("en-US", { minimumFrac
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 function isBranchAdmin() {
-  return ["Senior Loan Officer", "Branch Manager", "Credit Manager", "General Manager"].includes(userProfile?.role);
+  const r = String(userProfile?.role || "").trim().toLowerCase();
+  return ["senior loan officer", "branch manager", "credit manager", "general manager"].includes(r);
 }
 function hasOversight() {
   return ["Senior Loan Officer", "Branch Manager", "Credit Manager", "Auditor (Read only)", "General Manager"].includes(userProfile?.role);
@@ -642,6 +669,71 @@ $("confirmDeleteBtn").onclick = async () => {
   }
 };
 
+let staffList = [];
+
+async function loadStaffDirectory() {
+  const tbody = $("staffDirectoryBody");
+  if (!tbody) return;
+  if (!isBranchAdmin()) {
+    $("adminStaffListCard")?.classList.add("hidden");
+    return;
+  }
+  $("adminStaffListCard")?.classList.remove("hidden");
+  tbody.innerHTML = `<tr><td colspan="5" class="muted" style="text-align:center;padding:14px">Loading staff accounts...</td></tr>`;
+  try {
+    const snap = await getDocs(collection(db, "users"));
+    staffList = snap.docs
+      .map(d => ({ id: d.id, ...d.data() }))
+      .filter(u => userProfile?.role === "General Manager" || (u.branchId || "dire_dawa") === userProfile?.branchId);
+
+    if (!staffList.length) {
+      tbody.innerHTML = `<tr><td colspan="5" class="muted" style="text-align:center;padding:14px">No staff profiles found.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = staffList.map(u => {
+      const isSelf = u.id === currentUser?.uid;
+      return `<tr>
+        <td><b>${esc(u.name || "—")}</b>${isSelf ? ` <span class="pill info">You</span>` : ""}</td>
+        <td>${esc(u.email || "—")}</td>
+        <td><span class="pill">${esc(u.role || "Loan Officer")}</span></td>
+        <td>${esc((u.branchId || "dire_dawa").replace(/_/g, " ").toUpperCase())}</td>
+        <td>
+          ${isSelf
+            ? `<span class="muted">Active session</span>`
+            : `<button type="button" class="danger-btn" style="padding:5px 9px;font-size:12px" onclick="deleteStaffById('${esc(u.id)}')">Delete Staff</button>`}
+        </td>
+      </tr>`;
+    }).join("");
+  } catch (err) {
+    tbody.innerHTML = `<tr><td colspan="5" class="muted" style="color:var(--bad);text-align:center;padding:14px">Could not load staff list: ${esc(err.message)}</td></tr>`;
+  }
+}
+
+window.deleteStaffById = async function(uid) {
+  if (!isBranchAdmin()) {
+    return alert("Access denied: Only branch admins can delete staff.");
+  }
+  if (uid === currentUser?.uid) {
+    return alert("You cannot delete your own active admin account.");
+  }
+  const targetUser = staffList.find(u => u.id === uid);
+  const label = targetUser
+    ? `${targetUser.name || "Staff"} (${targetUser.email || uid} — ${targetUser.role || ""})`
+    : uid;
+  if (!confirm(`Remove staff access profile from Firestore?\n\n${label}\n\nThis revokes their hub access profile.`)) {
+    return;
+  }
+  try {
+    await deleteDoc(doc(db, "users", uid));
+    await loadStaffDirectory();
+  } catch (err) {
+    alert("Error deleting staff profile: " + err.message);
+  }
+};
+
+$("refreshStaffListBtn")?.addEventListener("click", loadStaffDirectory);
+
 $("loginForm").onsubmit = async (e) => {
   e.preventDefault();
   $("loginError").textContent = "";
@@ -696,6 +788,8 @@ onAuthStateChanged(auth, async (user) => {
     $("newStaffBranch").value = branchId;
     $("tabEntryBtn").classList.toggle("hidden", userProfile.role === "Auditor (Read only)");
     $("adminStaffCard").classList.toggle("hidden", !isBranchAdmin());
+    $("adminStaffListCard").classList.toggle("hidden", !isBranchAdmin());
+    if (isBranchAdmin()) loadStaffDirectory();
     $("saveGeo").classList.toggle("hidden", !isBranchAdmin());
     $("scopeHint").textContent = hasOversight() ? `Branch-wide scope (${branchId})` : "Personal submissions";
 
@@ -753,6 +847,7 @@ window.showTab = function(name) {
   document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
   document.querySelectorAll(".tabpage").forEach(p => p.classList.toggle("hidden", p.id !== name));
   if (name === "records") renderRecords();
+  if (name === "admin" && isBranchAdmin()) loadStaffDirectory();
   if (name === "reports") {
     populateOfficerFilter();
     renderOfficer();
@@ -1319,6 +1414,7 @@ $("newStaffForm").onsubmit = async (e) => {
     });
     await signOut(secondaryAuth);
     $("staffCreateStatus").textContent = "Staff account created successfully.";
+    loadStaffDirectory();
     e.target.reset();
     $("newStaffBranch").value = userProfile.branchId;
   } catch (err) {
