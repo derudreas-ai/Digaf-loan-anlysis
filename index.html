@@ -105,6 +105,7 @@
   </div>
   <div id="session" class="actions hidden">
     <span class="pill" style="background:rgba(255,255,255,.16);color:#fff" id="who"></span>
+    <button type="button" class="ghost" id="openPasswordModalBtn">Change Password</button>
     <button type="button" class="ghost" id="logout">Sign out</button>
   </div>
 </header>
@@ -169,7 +170,7 @@
       <button type="button" class="tab" data-tab="records">Records Ledger</button>
       <button type="button" class="tab" data-tab="calculator">Loan Calculator</button>
       <button type="button" class="tab" data-tab="reports">Formal Reports</button>
-      <button type="button" class="tab" data-tab="admin">Branch & Admin</button>
+      <button type="button" class="tab" data-tab="admin">Account & Admin</button>
     </nav>
 
     <!-- DASHBOARD -->
@@ -468,9 +469,24 @@
       </div>
     </section>
 
-    <!-- BRANCH & ADMIN -->
+    <!-- ACCOUNT & ADMIN -->
     <section id="admin" class="tabpage hidden">
-      <div class="card">
+      <!-- Available to ALL signed-in staff -->
+      <div class="card" id="myAccountCard">
+        <h3 style="margin-top:0">My Account: Change Password</h3>
+        <p class="muted">All staff members can update their own sign-in password at any time (minimum 6 characters).</p>
+        <form id="inlinePasswordForm">
+          <div class="formgrid">
+            <div><label>Current Password *</label><input id="inlineCurrentPass" type="password" required minlength="6" placeholder="Required if prompted"></div>
+            <div><label>New Password *</label><input id="inlineNewPass" type="password" required minlength="6" placeholder="At least 6 characters"></div>
+            <div><label>Confirm New Password *</label><input id="inlineConfirmPass" type="password" required minlength="6" placeholder="Re-enter new password"></div>
+          </div>
+          <button type="submit" id="inlineChangePassBtn">Update My Password</button>
+          <p class="muted" id="inlinePassStatus"></p>
+        </form>
+      </div>
+
+      <div class="card" id="adminGeoCard">
         <h3 style="margin-top:0">Branch Geofence Configuration</h3>
         <p class="muted">Shared branch coordinates stored in Firestore. Only authorized branch leadership can update.</p>
         <div class="formgrid">
@@ -510,8 +526,8 @@
       <div class="card" id="adminStaffListCard">
         <div class="section-title">
           <div>
-            <h3 style="margin:0">Admin: Branch Staff Directory & Access Control</h3>
-            <p class="muted" style="margin:3px 0 0">View registered staff accounts and remove staff access profiles from Firestore when needed.</p>
+            <h3 style="margin:0">Admin: Branch Staff Directory & Resignation Removal</h3>
+            <p class="muted" style="margin:3px 0 0">View registered staff accounts and remove their hub access profile if they have resigned.</p>
           </div>
           <button type="button" class="secondary" id="refreshStaffListBtn">Refresh Staff List</button>
         </div>
@@ -545,6 +561,38 @@
     </section>
   </section>
 </main>
+
+<!-- All-Staff Change Password Modal -->
+<div id="passwordModal" class="modal-backdrop hidden" style="z-index:66" onclick="if(event.target===this)closePasswordModal()">
+  <div class="modal-card" style="max-width:440px">
+    <div class="voucher-head" style="margin-bottom:12px">
+      <div>
+        <div style="font-size:11px;font-weight:800;color:var(--v);letter-spacing:.35px">ALL STAFF • ACCOUNT SECURITY</div>
+        <h3 style="margin:2px 0;font-size:18px">Change My Password</h3>
+      </div>
+      <span class="pill info">Self-Service</span>
+    </div>
+    <form id="modalPasswordForm">
+      <div style="margin-bottom:10px">
+        <label>Current Password *</label>
+        <input id="modalCurrentPass" type="password" required minlength="6" placeholder="Enter your current password">
+      </div>
+      <div style="margin-bottom:10px">
+        <label>New Password *</label>
+        <input id="modalNewPass" type="password" required minlength="6" placeholder="Minimum 6 characters">
+      </div>
+      <div style="margin-bottom:14px">
+        <label>Confirm New Password *</label>
+        <input id="modalConfirmPass" type="password" required minlength="6" placeholder="Re-enter new password">
+      </div>
+      <p id="modalPassStatus" class="muted" style="margin:0 0 10px"></p>
+      <div class="actions" style="justify-content:flex-end">
+        <button type="button" class="secondary" onclick="closePasswordModal()">Cancel</button>
+        <button type="submit" id="modalChangePassBtn">Save New Password</button>
+      </div>
+    </form>
+  </div>
+</div>
 
 <!-- Floating Loan Calculator Drawer -->
 <button type="button" class="calc-fab" onclick="document.getElementById('calcDrawer').classList.toggle('hidden')">DIGAF Loan Calc</button>
@@ -601,7 +649,7 @@
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, createUserWithEmailAndPassword, updatePassword, EmailAuthProvider, reauthenticateWithCredential } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { initializeFirestore, persistentLocalCache, doc, getDoc, getDocs, setDoc, addDoc, deleteDoc, collection, query, where, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -650,6 +698,95 @@ function hasOversight() {
   return ["Senior Loan Officer", "Branch Manager", "Credit Manager", "Auditor (Read only)", "General Manager"].includes(userProfile?.role);
 }
 
+// --- ALL-STAFF PASSWORD CHANGE ---
+async function performPasswordChange(currentPass, newPass, confirmPass) {
+  if (!auth.currentUser || !auth.currentUser.email) {
+    throw new Error("No active signed-in user session.");
+  }
+  if (newPass.length < 6) {
+    throw new Error("New password must be at least 6 characters long.");
+  }
+  if (newPass !== confirmPass) {
+    throw new Error("New password and confirmation password do not match.");
+  }
+  if (currentPass === newPass) {
+    throw new Error("New password must be different from your current password.");
+  }
+
+  const cred = EmailAuthProvider.credential(auth.currentUser.email, currentPass);
+  await reauthenticateWithCredential(auth.currentUser, cred);
+  await updatePassword(auth.currentUser, newPass);
+}
+
+window.closePasswordModal = function() {
+  $("passwordModal")?.classList.add("hidden");
+  $("modalPasswordForm")?.reset();
+  if ($("modalPassStatus")) {
+    $("modalPassStatus").textContent = "";
+    $("modalPassStatus").style.color = "var(--muted)";
+  }
+};
+
+$("openPasswordModalBtn")?.addEventListener("click", () => {
+  $("passwordModal")?.classList.remove("hidden");
+  $("modalCurrentPass")?.focus();
+});
+
+$("modalPasswordForm")?.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const btn = $("modalChangePassBtn");
+  const statusEl = $("modalPassStatus");
+  btn.disabled = true;
+  btn.textContent = "Updating...";
+  statusEl.style.color = "var(--muted)";
+  statusEl.textContent = "Verifying current password and updating...";
+
+  try {
+    await performPasswordChange(
+      $("modalCurrentPass").value,
+      $("modalNewPass").value,
+      $("modalConfirmPass").value
+    );
+    statusEl.style.color = "var(--ok)";
+    statusEl.textContent = "Password updated successfully.";
+    setTimeout(() => closePasswordModal(), 900);
+  } catch (err) {
+    statusEl.style.color = "var(--bad)";
+    statusEl.textContent = "Could not update password: " + err.message;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Save New Password";
+  }
+});
+
+$("inlinePasswordForm")?.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const btn = $("inlineChangePassBtn");
+  const statusEl = $("inlinePassStatus");
+  btn.disabled = true;
+  btn.textContent = "Updating...";
+  statusEl.style.color = "var(--muted)";
+  statusEl.textContent = "Verifying current password and updating...";
+
+  try {
+    await performPasswordChange(
+      $("inlineCurrentPass").value,
+      $("inlineNewPass").value,
+      $("inlineConfirmPass").value
+    );
+    statusEl.style.color = "var(--ok)";
+    statusEl.textContent = "Your password has been updated.";
+    e.target.reset();
+  } catch (err) {
+    statusEl.style.color = "var(--bad)";
+    statusEl.textContent = "Could not update password: " + err.message;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Update My Password";
+  }
+});
+
+// --- ADMIN REPORT DELETE ---
 let pendingDeleteId = null;
 
 window.closeDeleteConfirm = function() {
@@ -702,6 +839,7 @@ $("confirmDeleteBtn").onclick = async () => {
   }
 };
 
+// --- ADMIN STAFF DIRECTORY & RESIGNATION DELETION ---
 let staffList = [];
 
 async function loadStaffDirectory() {
@@ -737,7 +875,7 @@ async function loadStaffDirectory() {
         <td>
           ${isSelf
             ? `<span class="muted">Active session</span>`
-            : `<button type="button" class="danger-btn" style="padding:5px 9px;font-size:12px" onclick="deleteStaffById('${esc(u.id)}')">Delete Staff</button>`}
+            : `<button type="button" class="danger-btn" style="padding:5px 9px;font-size:12px" onclick="deleteStaffById('${esc(u.id)}')">Remove (Resigned)</button>`}
         </td>
       </tr>`;
     }).join("");
@@ -748,23 +886,28 @@ async function loadStaffDirectory() {
 
 window.deleteStaffById = async function(uid) {
   if (!isBranchAdmin()) {
-    return alert("Access denied: Only branch admins can delete staff.");
+    return alert("Access denied: Only branch admins can remove resigned staff profiles.");
   }
   if (uid === currentUser?.uid) {
-    return alert("You cannot delete your own active admin account.");
+    return alert("You cannot remove your own active admin account.");
   }
   const targetUser = staffList.find(u => u.id === uid);
   const label = targetUser
     ? `${targetUser.name || "Staff"} (${targetUser.email || uid} — ${targetUser.role || ""})`
     : uid;
-  if (!confirm(`Remove staff access profile from Firestore?\n\n${label}\n\nThis revokes their hub access profile.`)) {
-    return;
-  }
+
+  const confirmedResignation = confirm(
+    `Confirm that this staff member has RESIGNED before removing their access profile:\n\n${label}\n\n` +
+    `This deletes their Firestore access profile so they can no longer access the hub. ` +
+    `(If you also want to remove their Firebase Auth sign-in credentials completely, remove the user in Firebase Console > Authentication.)`
+  );
+  if (!confirmedResignation) return;
+
   try {
     await deleteDoc(doc(db, "users", uid));
     await loadStaffDirectory();
   } catch (err) {
-    alert("Error deleting staff profile: " + err.message);
+    alert("Error removing resigned staff profile: " + err.message);
   }
 };
 
@@ -795,6 +938,7 @@ onAuthStateChanged(auth, async (user) => {
     currentUser = null;
     userProfile = null;
     records = [];
+    closePasswordModal();
     $("app").classList.add("hidden");
     $("session").classList.add("hidden");
     $("login").classList.remove("hidden");
